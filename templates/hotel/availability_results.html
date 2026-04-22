@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Availability Results{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end mb-4">
+    <div>
+        <h1 class="mb-1">Availability Results</h1>
+        <p class="text-muted mb-0">Review available hotels and book a room type that matches your dates and guest count.</p>
+    </div>
+    <a href="{% url 'hotel_list' %}" class="btn btn-outline-secondary mt-3 mt-lg-0">Browse all hotels</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'search_availability' %}" class="row g-3">
+            <div class="col-md-3">
+                <label for="check_in" class="form-label">Check-in</label>
+                <input type="date" class="form-control" id="check_in" name="check_in" value="{{ request.GET.check_in }}" required>
+            </div>
+            <div class="col-md-3">
+                <label for="check_out" class="form-label">Check-out</label>
+                <input type="date" class="form-control" id="check_out" name="check_out" value="{{ request.GET.check_out }}" required>
+            </div>
+            <div class="col-md-2">
+                <label for="guests" class="form-label">Guests</label>
+                <input type="number" min="1" max="10" class="form-control" id="guests" name="guests" value="{{ request.GET.guests|default:1 }}" required>
+            </div>
+            <div class="col-md-2">
+                <label for="rooms" class="form-label">Rooms</label>
+                <input type="number" min="1" max="10" class="form-control" id="rooms" name="rooms" value="{{ request.GET.rooms|default:1 }}" required>
+            </div>
+            <div class="col-md-2">
+                <label for="city" class="form-label">City</label>
+                <input type="text" class="form-control" id="city" name="city" value="{{ request.GET.city }}" placeholder="Optional">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Search again</button>
+            </div>
+        </form>
+
+        {% if form.errors %}
+            <div class="alert alert-danger mt-3 mb-0">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% elif request.GET.check_in and request.GET.check_out %}
+            <p class="small text-muted mt-3 mb-0">
+                Search for {{ request.GET.guests|default:1 }} guest{{ request.GET.guests|default:1|pluralize }}
+                and {{ request.GET.rooms|default:1 }} room{{ request.GET.rooms|default:1|pluralize }}
+                from {{ request.GET.check_in }} to {{ request.GET.check_out }}.
+            </p>
+        {% endif %}
+    </div>
+</div>
+
+{% if available_hotels %}
+    <div class="row g-4">
+        {% for hotel in available_hotels %}
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-start mb-3">
+                            <div>
+                                <h2 class="h4 mb-1">{{ hotel.name }}</h2>
+                                <p class="text-muted mb-2">{{ hotel.city }}, {{ hotel.country }}</p>
+                                <div class="mb-2">
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= hotel.stars %}
+                                            <span class="star-rating">&#9733;</span>
+                                        {% else %}
+                                            <span class="text-muted">&#9733;</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span class="badge bg-dark ms-2">{{ hotel.get_hotel_type_display }}</span>
+                                </div>
+                                <p class="mb-0">{{ hotel.description|truncatewords:30 }}</p>
+                            </div>
+                            <a href="{% url 'hotel_detail' hotel.pk %}?check_in={{ request.GET.check_in }}&check_out={{ request.GET.check_out }}&guests={{ request.GET.guests|default:1 }}&rooms={{ request.GET.rooms|default:1 }}" class="btn btn-outline-primary mt-3 mt-lg-0">View hotel</a>
+                        </div>
+
+                        {% for room_type in hotel.available_room_types %}
+                            <div class="border rounded p-3 {% if not forloop.last %}mb-3{% endif %}">
+                                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                                    <div>
+                                        <h3 class="h5 mb-1">{{ room_type.get_room_type_display }}</h3>
+                                        <div class="small text-muted mb-2">
+                                            Capacity: {{ room_type.capacity }} guest{{ room_type.capacity|pluralize }}
+                                            | Remaining rooms: {{ room_type.remaining_rooms }}
+                                        </div>
+                                        <p class="mb-0">{{ room_type.description|truncatewords:24 }}</p>
+                                    </div>
+                                    <div class="text-lg-end">
+                                        <div class="fs-5 fw-semibold mb-2">{{ room_type.currency }} {{ room_type.price_per_night }} / night</div>
+                                        {% if user.is_authenticated %}
+                                            <a href="{% url 'create_reservation' room_type.id %}?check_in={{ request.GET.check_in }}&check_out={{ request.GET.check_out }}&guests={{ request.GET.guests|default:1 }}&rooms={{ request.GET.rooms|default:1 }}" class="btn btn-primary">Reserve now</a>
+                                        {% else %}
+                                            <a href="{% url 'login' %}?next={% url 'hotel_detail' hotel.pk %}" class="btn btn-outline-primary">Login to reserve</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% elif request.GET %}
+    <div class="alert alert-light border">
+        No hotels are currently available for the selected dates and room requirements.
+    </div>
+{% else %}
+    <div class="alert alert-light border">
+        Enter your travel dates above to search for available hotels.
+    </div>
+{% endif %}
+{% endblock %}

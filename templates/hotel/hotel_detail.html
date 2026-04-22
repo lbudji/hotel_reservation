@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hotel.name }}{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            {% if hotel.main_image %}
+                <img src="{{ hotel.main_image.url }}" class="card-img-top" alt="{{ hotel.name }}" style="max-height: 420px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start mb-3">
+                    <div>
+                        <h1 class="h2 mb-1">{{ hotel.name }}</h1>
+                        <p class="text-muted mb-2">{{ hotel.address }}, {{ hotel.city }}, {{ hotel.country }}</p>
+                    </div>
+                    <span class="badge bg-dark fs-6">{{ hotel.get_hotel_type_display }}</span>
+                </div>
+                <div class="mb-3">
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= hotel.stars %}
+                            <span class="star-rating">&#9733;</span>
+                        {% else %}
+                            <span class="text-muted">&#9733;</span>
+                        {% endif %}
+                    {% endfor %}
+                    <span class="ms-2 text-muted">{{ hotel.average_rating|floatformat:1 }} average rating</span>
+                </div>
+                <p class="mb-4">{{ hotel.description }}</p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <h2 class="h6">Contact</h2>
+                            <p class="mb-1"><strong>Phone:</strong> {{ hotel.phone }}</p>
+                            <p class="mb-0"><strong>Email:</strong> {{ hotel.email }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100">
+                            <h2 class="h6">Amenities</h2>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if hotel.has_wifi %}<span class="badge bg-info text-dark">WiFi</span>{% endif %}
+                                {% if hotel.has_parking %}<span class="badge bg-info text-dark">Parking</span>{% endif %}
+                                {% if hotel.has_restaurant %}<span class="badge bg-info text-dark">Restaurant</span>{% endif %}
+                                {% if hotel.has_pool %}<span class="badge bg-info text-dark">Pool</span>{% endif %}
+                                {% if hotel.has_gym %}<span class="badge bg-info text-dark">Gym</span>{% endif %}
+                                {% if hotel.has_spa %}<span class="badge bg-info text-dark">Spa</span>{% endif %}
+                                {% if hotel.allows_pets %}<span class="badge bg-info text-dark">Pets allowed</span>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if hotel.gallery.all %}
+                    <div class="mt-4">
+                        <h2 class="h5 mb-3">Gallery</h2>
+                        <div class="row g-3">
+                            {% for image in hotel.gallery.all %}
+                                <div class="col-md-4">
+                                    <img src="{{ image.image.url }}" class="img-fluid rounded border" alt="{{ image.caption|default:hotel.name }}" style="height: 140px; width: 100%; object-fit: cover;">
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Check availability</h2>
+                <form method="get">
+                    <div class="mb-3">
+                        <label for="check_in" class="form-label">Check-in</label>
+                        <input type="date" class="form-control" id="check_in" name="check_in" value="{{ check_in }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="check_out" class="form-label">Check-out</label>
+                        <input type="date" class="form-control" id="check_out" name="check_out" value="{{ check_out }}">
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label for="guests" class="form-label">Guests</label>
+                            <input type="number" min="1" class="form-control" id="guests" name="guests" value="{{ request.GET.guests|default:1 }}">
+                        </div>
+                        <div class="col-6">
+                            <label for="rooms" class="form-label">Rooms</label>
+                            <input type="number" min="1" class="form-control" id="rooms" name="rooms" value="{{ request.GET.rooms|default:1 }}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Update availability</button>
+                </form>
+                {% if check_in and check_out %}
+                    <p class="small text-muted mb-0 mt-3">Showing room types available between {{ check_in }} and {{ check_out }}.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Room types</h2>
+            {% if check_in and check_out %}
+                <span class="text-muted small">Filtered for your selected dates</span>
+            {% endif %}
+        </div>
+
+        {% for room_type in room_types %}
+            <div class="border rounded p-3 mb-3">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h3 class="h5 mb-0">{{ room_type.get_room_type_display }}</h3>
+                            <span class="badge bg-light text-dark border">{{ room_type.currency }} {{ room_type.price_per_night }} / night</span>
+                        </div>
+                        <p class="mb-2">{{ room_type.description }}</p>
+                        <div class="small text-muted mb-2">
+                            Capacity: {{ room_type.capacity }} guest{{ room_type.capacity|pluralize }}
+                            | Available rooms: {{ room_type.remaining_rooms|default:room_type.available_rooms }}
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if room_type.has_ac %}<span class="badge bg-secondary">AC</span>{% endif %}
+                            {% if room_type.has_tv %}<span class="badge bg-secondary">TV</span>{% endif %}
+                            {% if room_type.has_minibar %}<span class="badge bg-secondary">Minibar</span>{% endif %}
+                            {% if room_type.has_safe %}<span class="badge bg-secondary">Safe</span>{% endif %}
+                            {% if room_type.has_balcony %}<span class="badge bg-secondary">Balcony</span>{% endif %}
+                            {% if room_type.is_smoking %}<span class="badge bg-secondary">Smoking</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        {% if check_in and check_out %}
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'create_reservation' room_type.id %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ request.GET.guests|default:1 }}&rooms={{ request.GET.rooms|default:1 }}" class="btn btn-primary">Book this room</a>
+                            {% else %}
+                                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-primary">Login to book</a>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted small">Choose dates above to book this room.</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="alert alert-light border mb-0">
+                No room types are available for the dates you selected.
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h4 mb-3">Guest reviews</h2>
+                {% if user.is_authenticated %}
+                    <form method="post">
+                        {% csrf_token %}
+                        {% if review_form.non_field_errors %}
+                            <div class="alert alert-danger">{{ review_form.non_field_errors }}</div>
+                        {% endif %}
+                        <div class="mb-3">
+                            <label for="{{ review_form.rating.id_for_label }}" class="form-label">Rating</label>
+                            {{ review_form.rating }}
+                            {% if review_form.rating.errors %}
+                                <div class="text-danger small">{{ review_form.rating.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label for="{{ review_form.comment.id_for_label }}" class="form-label">Comment</label>
+                            {{ review_form.comment }}
+                            {% if review_form.comment.errors %}
+                                <div class="text-danger small">{{ review_form.comment.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn btn-dark">Submit review</button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-light border mb-0">
+                        <a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to leave a review for this hotel.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h4 mb-3">Recent reviews</h2>
+                {% for review in reviews %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong>{{ review.user.username }}</strong>
+                            <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                        </div>
+                        <div class="mb-2">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= review.rating %}
+                                    <span class="star-rating">&#9733;</span>
+                                {% else %}
+                                    <span class="text-muted">&#9733;</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <p class="mb-0">{{ review.comment }}</p>
+                    </div>
+                {% empty %}
+                    <p class="text-muted mb-0">No reviews yet. Be the first guest to share feedback.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

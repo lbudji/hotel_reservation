@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Luxury Rooms With Character | HotelReserve{% endblock %}
+
+{% block content %}
+<section class="room-hero mb-5">
+    <div class="room-hero__content">
+        <span class="hero-kicker">Inspired by storied boutique stays</span>
+        <h1 class="display-heading">Rooms with identity, atmosphere, and the kind of comfort guests remember.</h1>
+        <p class="hero-copy">
+            Discover a curated collection of suites and studios inspired by the romantic, vintage, and character-led rooms
+            showcased by La Belle style hospitality. Every stay is designed to feel immersive, warm, and distinctly memorable.
+        </p>
+        <div class="hero-actions">
+            <a href="{% url 'room_list' %}" class="btn btn-primary btn-lg">Explore all rooms</a>
+            <a href="{% url 'search_availability' %}" class="btn btn-luxury-outline btn-lg">Check availability</a>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <span class="hero-stat__value">{{ room_count }}</span>
+                <span class="hero-stat__label">Available signature rooms</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat__value">{% if starting_price %}${{ starting_price }}{% else %}Soon{% endif %}</span>
+                <span class="hero-stat__label">Starting nightly rate</span>
+            </div>
+            <div class="hero-stat">
+                <span class="hero-stat__value">4 styles</span>
+                <span class="hero-stat__label">Luxury, romantic, vintage, family</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="room-hero__panel glass-panel">
+        <div class="hero-panel__eyebrow">Featured room moods</div>
+        <div class="hero-panel__list">
+            {% for room in featured_rooms %}
+                <a href="{{ room.get_absolute_url }}" class="hero-panel__item">
+                    <div>
+                        <div class="hero-panel__title">{{ room.name }}</div>
+                        <div class="hero-panel__meta">{{ room.get_category_display }} &middot; {{ room.capacity }} guests</div>
+                    </div>
+                    <span class="hero-panel__price">${{ room.price }}</span>
+                </a>
+            {% empty %}
+                <div class="hero-panel__item hero-panel__item--empty">
+                    <div>
+                        <div class="hero-panel__title">Room collection is being prepared</div>
+                        <div class="hero-panel__meta">
+                            {% if rooms_setup_required %}
+                                Run migrations and seed data to activate the new room experience.
+                            {% else %}
+                                Featured rooms will appear here as soon as inventory is marked available.
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-shell mb-5">
+    <div class="section-heading">
+        <div>
+            <span class="section-kicker">Featured stays</span>
+            <h2 class="section-title">Boutique rooms designed for modern travelers</h2>
+        </div>
+        <a href="{% url 'room_list' %}" class="section-link">View all rooms</a>
+    </div>
+
+    <div class="room-grid">
+        {% for room in featured_rooms %}
+            <article class="room-card">
+                <a href="{{ room.get_absolute_url }}" class="room-card__media">
+                    <img src="{{ room.image.url }}" alt="{{ room.name }}" class="room-card__image">
+                </a>
+                <div class="room-card__body">
+                    <div class="room-card__topline">
+                        <span class="room-badge">{{ room.get_category_display }}</span>
+                        <span class="room-availability">Available now</span>
+                    </div>
+                    <h3 class="room-card__title"><a href="{{ room.get_absolute_url }}">{{ room.name }}</a></h3>
+                    <p class="room-card__text">{{ room.short_description }}</p>
+                    <div class="room-card__facts">
+                        <span>{{ room.capacity }} guests</span>
+                        <span>{{ room.bed_type }}</span>
+                    </div>
+                    <div class="room-card__amenities">
+                        {% for amenity in room.amenities|slice:":3" %}
+                            <span>{{ amenity }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="room-card__footer">
+                        <div class="room-rate">
+                            <span>From</span>
+                            <strong>${{ room.price }}</strong>
+                            <small>/ night</small>
+                        </div>
+                        <a href="{{ room.get_absolute_url }}" class="btn btn-primary">View details</a>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-state glass-panel">
+                <h2>{% if rooms_setup_required %}Room setup pending{% else %}No featured rooms yet{% endif %}</h2>
+                <p>
+                    {% if rooms_setup_required %}
+                        The room pages are installed, but the database table is not ready yet. Run `manage.py migrate` and `manage.py seed_rooms`.
+                    {% else %}
+                        Featured inventory will appear here as soon as available rooms are marked for the homepage.
+                    {% endif %}
+                </p>
+                <a href="{% url 'room_list' %}" class="btn btn-primary">Open room collection</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="experience-strip">
+    <div class="experience-card glass-panel">
+        <span class="section-kicker">Why guests choose us</span>
+        <h2 class="section-title">A hotel platform built around room personality, not generic inventory.</h2>
+        <div class="experience-grid">
+            <div>
+                <h3>Strong room storytelling</h3>
+                <p>Each room is presented with its own atmosphere, design language, and guest promise.</p>
+            </div>
+            <div>
+                <h3>Real booking signals</h3>
+                <p>Only available rooms are surfaced, making the homepage feel curated and actionable.</p>
+            </div>
+            <div>
+                <h3>Scalable architecture</h3>
+                <p>The dedicated Room model and class-based views make it easy to expand into a fuller booking product.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

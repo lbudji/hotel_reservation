@@ -1,0 +1,42 @@
+<form method="get" action="{% url 'room_list' %}" class="tw-w-full tw-max-w-3xl">
+    <div class="tw-hidden tw-items-center tw-gap-2 tw-rounded-full tw-border tw-border-slate-200 tw-bg-white tw-p-2 tw-shadow-sm xl:tw-flex">
+        <div class="tw-min-w-0 tw-flex-1 tw-rounded-full tw-px-4 tw-py-2">
+            <label for="nav-location" class="tw-mb-1 tw-block tw-text-[11px] tw-font-semibold tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">Where</label>
+            <input id="nav-location" type="text" name="location" value="{{ request.GET.location }}" placeholder="Search destinations" class="tw-w-full tw-border-0 tw-bg-transparent tw-p-0 tw-text-sm tw-text-slate-800 focus:tw-outline-none">
+        </div>
+        <div class="tw-h-10 tw-w-px tw-bg-slate-200"></div>
+        <div class="tw-rounded-full tw-px-4 tw-py-2">
+            <label for="nav-check-in" class="tw-mb-1 tw-block tw-text-[11px] tw-font-semibold tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">Check in</label>
+            <input id="nav-check-in" type="date" name="check_in" value="{{ request.GET.check_in }}" class="tw-border-0 tw-bg-transparent tw-p-0 tw-text-sm tw-text-slate-800 focus:tw-outline-none">
+        </div>
+        <div class="tw-h-10 tw-w-px tw-bg-slate-200"></div>
+        <div class="tw-rounded-full tw-px-4 tw-py-2">
+            <label for="nav-check-out" class="tw-mb-1 tw-block tw-text-[11px] tw-font-semibold tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">Check out</label>
+            <input id="nav-check-out" type="date" name="check_out" value="{{ request.GET.check_out }}" class="tw-border-0 tw-bg-transparent tw-p-0 tw-text-sm tw-text-slate-800 focus:tw-outline-none">
+        </div>
+        <div class="tw-h-10 tw-w-px tw-bg-slate-200"></div>
+        <div class="tw-rounded-full tw-px-4 tw-py-2">
+            <label for="nav-guests" class="tw-mb-1 tw-block tw-text-[11px] tw-font-semibold tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">Guests</label>
+            <input id="nav-guests" type="number" min="1" name="guests" value="{{ request.GET.guests|default:'2' }}" class="tw-w-16 tw-border-0 tw-bg-transparent tw-p-0 tw-text-sm tw-text-slate-800 focus:tw-outline-none">
+        </div>
+        <button type="submit" class="btn app-gradient-button tw-inline-flex tw-items-center tw-justify-center tw-rounded-full tw-px-5 tw-py-3 tw-text-sm tw-font-semibold tw-text-white">
+            Search
+        </button>
+    </div>
+
+    <div class="tw-grid tw-gap-3 xl:tw-hidden">
+        <input type="text" name="location" value="{{ request.GET.location }}" placeholder="Where are you going?" class="form-control tw-rounded-2xl tw-border-0 tw-bg-slate-50 tw-px-4 tw-py-3 tw-shadow-sm">
+        <div class="row g-2">
+            <div class="col-6">
+                <input type="date" name="check_in" value="{{ request.GET.check_in }}" class="form-control tw-rounded-2xl tw-border-0 tw-bg-slate-50 tw-px-4 tw-py-3 tw-shadow-sm">
+            </div>
+            <div class="col-6">
+                <input type="date" name="check_out" value="{{ request.GET.check_out }}" class="form-control tw-rounded-2xl tw-border-0 tw-bg-slate-50 tw-px-4 tw-py-3 tw-shadow-sm">
+            </div>
+        </div>
+        <div class="tw-flex tw-gap-2">
+            <input type="number" min="1" name="guests" value="{{ request.GET.guests|default:'2' }}" class="form-control tw-rounded-2xl tw-border-0 tw-bg-slate-50 tw-px-4 tw-py-3 tw-shadow-sm">
+            <button type="submit" class="btn app-gradient-button tw-rounded-2xl tw-px-4 tw-py-3 tw-text-sm tw-font-semibold tw-text-white">Search</button>
+        </div>
+    </div>
+</form>

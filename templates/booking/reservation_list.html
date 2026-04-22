@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}My Reservations{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end mb-4">
+    <div>
+        <h1 class="mb-1">My Reservations</h1>
+        <p class="text-muted mb-0">Review your current and past hotel bookings in one place.</p>
+    </div>
+    <a href="{% url 'hotel_list' %}" class="btn btn-outline-primary mt-3 mt-lg-0">Book another stay</a>
+</div>
+
+{% if reservations %}
+    <div class="row g-4">
+        {% for reservation in reservations %}
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                            <div>
+                                <h2 class="h5 mb-1">{{ reservation.room_type.hotel.name }}</h2>
+                                <div class="text-muted mb-2">{{ reservation.room_type.get_room_type_display }}</div>
+                                <div class="small">
+                                    {{ reservation.check_in_date }} to {{ reservation.check_out_date }}
+                                    | {{ reservation.number_of_nights }} night{{ reservation.number_of_nights|pluralize }}
+                                    | {{ reservation.number_of_rooms }} room{{ reservation.number_of_rooms|pluralize }}
+                                </div>
+                            </div>
+                            <div class="text-lg-end">
+                                <div class="mb-2">
+                                    <span class="badge {% if reservation.status == 'confirmed' %}bg-success{% elif reservation.status == 'pending' %}bg-warning text-dark{% elif reservation.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                        {{ reservation.get_status_display }}
+                                    </span>
+                                </div>
+                                <div class="fw-semibold mb-2">{{ reservation.currency }} {{ reservation.total_price }}</div>
+                                <a href="{% url 'reservation_detail' reservation.reservation_id %}" class="btn btn-outline-primary btn-sm">View reservation</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-light border">
+        You have no reservations yet. Start by browsing hotels and choosing your dates.
+    </div>
+{% endif %}
+{% endblock %}

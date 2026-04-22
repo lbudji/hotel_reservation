@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Reservation{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h3 mb-3">Cancel reservation</h1>
+                <p class="text-muted">Please confirm that you want to cancel this booking.</p>
+
+                <div class="border rounded p-3 bg-light mb-4">
+                    <div class="fw-semibold">{{ reservation.room_type.hotel.name }}</div>
+                    <div class="text-muted mb-2">{{ reservation.room_type.get_room_type_display }}</div>
+                    <div>Stay: {{ reservation.check_in_date }} to {{ reservation.check_out_date }}</div>
+                    <div>Total: {{ reservation.currency }} {{ reservation.total_price }}</div>
+                    <div>Status: {{ reservation.get_status_display }}</div>
+                </div>
+
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Yes, cancel reservation</button>
+                    <a href="{% url 'reservation_detail' reservation.reservation_id %}" class="btn btn-outline-secondary">Keep reservation</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end mb-4">
+    <div>
+        <h1 class="mb-1">My Profile</h1>
+        <p class="text-muted mb-0">Keep your contact details current and review your latest reservations.</p>
+    </div>
+    <a href="{% url 'edit_profile' %}" class="btn btn-primary mt-3 mt-lg-0">Edit profile</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Account details</h2>
+                <p class="mb-1"><strong>Username:</strong> {{ user.username }}</p>
+                <p class="mb-1"><strong>Name:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+                <p class="mb-1"><strong>Email:</strong> {{ user.email }}</p>
+                <p class="mb-1"><strong>Phone:</strong> {{ user.profile.phone|default:"Not provided" }}</p>
+                <p class="mb-1"><strong>Address:</strong> {{ user.profile.address|default:"Not provided" }}</p>
+                <p class="mb-1"><strong>City:</strong> {{ user.profile.city|default:"Not provided" }}</p>
+                <p class="mb-3"><strong>Country:</strong> {{ user.profile.country|default:"Not provided" }}</p>
+
+                <div class="border rounded p-3 bg-light">
+                    <div><strong>Membership:</strong> {{ user.profile.membership_level|title }}</div>
+                    <div><strong>Loyalty points:</strong> {{ user.profile.loyalty_points }}</div>
+                    <div><strong>Preferred language:</strong> {{ user.profile.preferred_language|upper }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Recent reservations</h2>
+                {% for reservation in reservations %}
+                    <div class="border rounded p-3 {% if not forloop.last %}mb-3{% endif %}">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                            <div>
+                                <div class="fw-semibold">{{ reservation.room_type.hotel.name }}</div>
+                                <div class="text-muted small">{{ reservation.room_type.get_room_type_display }}</div>
+                                <div class="small">{{ reservation.check_in_date }} to {{ reservation.check_out_date }}</div>
+                            </div>
+                            <div class="text-md-end">
+                                <div class="mb-1">
+                                    <span class="badge {% if reservation.status == 'confirmed' %}bg-success{% elif reservation.status == 'pending' %}bg-warning text-dark{% elif reservation.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                        {{ reservation.get_status_display }}
+                                    </span>
+                                </div>
+                                <a href="{% url 'reservation_detail' reservation.reservation_id %}" class="btn btn-outline-primary btn-sm">Open</a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="alert alert-light border mb-0">
+                        No reservations yet. Once you book a stay, it will appear here.
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

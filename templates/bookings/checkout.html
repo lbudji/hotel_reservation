@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | {{ room.name }}{% endblock %}
+
+{% block content %}
+<section class="container-xl tw-px-3 tw-pb-16 tw-pt-6 md:tw-px-6">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="tw-rounded-[32px] tw-border tw-border-white/50 tw-bg-white/75 tw-p-6 tw-backdrop-blur-xl tw-shadow-lg tw-shadow-slate-900/5 md:tw-p-7">
+                <span class="section-label">Checkout</span>
+                <h1 class="section-title tw-mt-3">Complete your stay request</h1>
+                <p class="tw-mt-3 tw-text-sm tw-leading-7 tw-text-slate-600">This checkout flow captures all the information needed for a polished Airbnb-style reservation experience.</p>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger tw-mt-4 tw-rounded-3xl tw-border-0 tw-bg-rose-50 tw-text-rose-700">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" class="tw-mt-6 tw-space-y-4">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Check in</label>
+                            {{ form.check_in_date }}
+                            {% for error in form.check_in_date.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Check out</label>
+                            {{ form.check_out_date }}
+                            {% for error in form.check_out_date.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Guests</label>
+                            {{ form.guests }}
+                            {% for error in form.guests.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Guest name</label>
+                            {{ form.guest_full_name }}
+                            {% for error in form.guest_full_name.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Email address</label>
+                            {{ form.guest_email }}
+                            {% for error in form.guest_email.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Special requests</label>
+                            {{ form.notes }}
+                            {% for error in form.notes.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="tw-flex tw-flex-wrap tw-gap-3 tw-pt-2">
+                        <button type="submit" class="btn app-gradient-button tw-rounded-full tw-px-6 tw-py-3 tw-text-sm tw-font-semibold tw-text-white">Confirm booking request</button>
+                        <a href="{{ room.get_absolute_url }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="btn tw-rounded-full tw-border tw-border-slate-200 tw-bg-white tw-px-6 tw-py-3 tw-text-sm tw-font-semibold tw-text-slate-700">Back to listing</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="tw-sticky tw-top-28 tw-space-y-4">
+                <div class="tw-overflow-hidden tw-rounded-[32px] tw-border tw-border-white/50 tw-bg-white/75 tw-shadow-lg tw-shadow-slate-900/5">
+                    <img src="{{ room.image.url }}" alt="{{ room.name }}" class="tw-h-72 tw-w-full tw-object-cover">
+                    <div class="tw-p-6">
+                        <div class="tw-flex tw-items-center tw-justify-between tw-gap-3">
+                            <div>
+                                <div class="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">{{ room.get_category_display }}</div>
+                                <h2 class="tw-mt-2 tw-font-display tw-text-3xl tw-font-semibold tw-text-slate-900">{{ room.name }}</h2>
+                                <p class="tw-mt-2 tw-text-sm tw-text-slate-500">{{ room.location }}</p>
+                            </div>
+                            <div class="tw-inline-flex tw-items-center tw-gap-1 tw-rounded-full tw-bg-slate-100 tw-px-3 tw-py-1.5 tw-text-sm tw-font-semibold tw-text-slate-700">
+                                <span>&#9733;</span>
+                                <span>{{ room.rating }}</span>
+                            </div>
+                        </div>
+                        <p class="tw-mt-4 tw-text-sm tw-leading-7 tw-text-slate-600">{{ room.short_description }}</p>
+                    </div>
+                </div>
+
+                <div class="tw-rounded-[32px] tw-border tw-border-white/50 tw-bg-white/75 tw-p-6 tw-backdrop-blur-xl tw-shadow-lg tw-shadow-slate-900/5">
+                    <div class="tw-flex tw-items-center tw-justify-between">
+                        <h3 class="tw-font-display tw-text-2xl tw-font-semibold tw-text-slate-900">Price summary</h3>
+                        <span class="tw-text-sm tw-font-medium tw-text-slate-500">{{ nights }} night{{ nights|pluralize }}</span>
+                    </div>
+                    <div class="tw-mt-5 tw-space-y-4">
+                        <div class="summary-row">
+                            <span>${{ room.price }} x {{ nights|default:'0' }} nights</span>
+                            <strong>${{ subtotal }}</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>Service fee</span>
+                            <strong>${{ service_fee }}</strong>
+                        </div>
+                        <div class="summary-row summary-row--total">
+                            <span>Total</span>
+                            <strong>${{ total }}</strong>
+                        </div>
+                    </div>
+                    <div class="tw-mt-5 tw-rounded-3xl tw-bg-slate-50 tw-p-4 tw-text-sm tw-leading-7 tw-text-slate-600">
+                        Free cancellation within 24 hours. Your request is saved through the Django booking layer for the next payment step.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

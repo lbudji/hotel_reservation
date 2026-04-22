@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="jumbotron bg-light p-5 rounded-lg mb-5">
+    <h1 class="display-4">Find Your Perfect Stay</h1>
+    <p class="lead">Book hotels worldwide with best prices and exclusive deals.</p>
+
+    <form method="get" action="{% url 'search_availability' %}" class="row g-3 bg-white p-4 rounded shadow">
+        <div class="col-md-3">
+            <label for="check_in" class="form-label">Check-in Date</label>
+            <input type="date" class="form-control" id="check_in" name="check_in" required>
+        </div>
+        <div class="col-md-3">
+            <label for="check_out" class="form-label">Check-out Date</label>
+            <input type="date" class="form-control" id="check_out" name="check_out" required>
+        </div>
+        <div class="col-md-2">
+            <label for="guests" class="form-label">Guests</label>
+            <select class="form-select" id="guests" name="guests">
+                {% for i in "1234567890"|make_list %}
+                    <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="rooms" class="form-label">Rooms</label>
+            <select class="form-select" id="rooms" name="rooms">
+                {% for i in "123456"|make_list %}
+                    <option value="{{ forloop.counter }}">{{ forloop.counter }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary w-100">Search Hotels</button>
+        </div>
+    </form>
+</div>
+
+<h2 class="mb-4">Featured Hotels</h2>
+<div class="row">
+    {% for hotel in featured_hotels %}
+        <div class="col-md-4 mb-4">
+            <div class="card hotel-card h-100">
+                {% if hotel.main_image %}
+                    <img src="{{ hotel.main_image.url }}" class="card-img-top" alt="{{ hotel.name }}" height="200">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ hotel.name }}</h5>
+                    <div class="mb-2">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= hotel.stars %}
+                                <span class="star-rating">&#9733;</span>
+                            {% else %}
+                                <span class="text-muted">&#9733;</span>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="badge bg-secondary ms-2">{{ hotel.get_hotel_type_display }}</span>
+                    </div>
+                    <p class="card-text">{{ hotel.city }}, {{ hotel.country }}</p>
+                    <p class="card-text text-muted">{{ hotel.description|truncatewords:20 }}</p>
+                    <div class="mb-3">
+                        {% if hotel.has_wifi %}<span class="badge bg-info me-1">WiFi</span>{% endif %}
+                        {% if hotel.has_parking %}<span class="badge bg-info me-1">Parking</span>{% endif %}
+                        {% if hotel.has_pool %}<span class="badge bg-info me-1">Pool</span>{% endif %}
+                    </div>
+                    <a href="{% url 'hotel_detail' hotel.pk %}" class="btn btn-outline-primary">View Details</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h3 class="card-title">Best Price Guarantee</h3>
+                <p class="card-text">Found a lower price? We'll match it.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h3 class="card-title">24/7 Support</h3>
+                <p class="card-text">Round-the-clock customer service.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h3 class="card-title">Easy Cancellation</h3>
+                <p class="card-text">Flexible booking with free cancellation.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

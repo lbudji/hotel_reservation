@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Complete Your Reservation</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5>{{ room_type.hotel.name }}</h5>
+                    <p class="mb-1">{{ room_type.get_room_type_display }}</p>
+                    <p class="mb-1">Check-in: {{ check_in }} | Check-out: {{ check_out }} ({{ nights }} night{{ nights|pluralize }})</p>
+                    <p class="mb-0">Price per night: {{ currency }} {{ room_price }}</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <h5 class="mt-4">Guest Information</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.guest_first_name.label_tag }}
+                                {{ form.guest_first_name }}
+                                {% if form.guest_first_name.errors %}
+                                    <div class="text-danger">{{ form.guest_first_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.guest_last_name.label_tag }}
+                                {{ form.guest_last_name }}
+                                {% if form.guest_last_name.errors %}
+                                    <div class="text-danger">{{ form.guest_last_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.guest_email.label_tag }}
+                                {{ form.guest_email }}
+                                {% if form.guest_email.errors %}
+                                    <div class="text-danger">{{ form.guest_email.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.guest_phone.label_tag }}
+                                {{ form.guest_phone }}
+                                {% if form.guest_phone.errors %}
+                                    <div class="text-danger">{{ form.guest_phone.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.number_of_guests.label_tag }}
+                                {{ form.number_of_guests }}
+                                {% if form.number_of_guests.errors %}
+                                    <div class="text-danger">{{ form.number_of_guests.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                {{ form.number_of_rooms.label_tag }}
+                                {{ form.number_of_rooms }}
+                                {% if form.number_of_rooms.errors %}
+                                    <div class="text-danger">{{ form.number_of_rooms.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.special_requests.label_tag }}
+                        {{ form.special_requests }}
+                        {% if form.special_requests.errors %}
+                            <div class="text-danger">{{ form.special_requests.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+                    <a href="{% url 'hotel_detail' room_type.hotel.pk %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Price Summary</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <td>Room Price ({{ nights }} night{{ nights|pluralize }})</td>
+                        <td class="text-end">{{ currency }} {{ total_price }}</td>
+                    </tr>
+                    <tr>
+                        <td>Taxes & Fees</td>
+                        <td class="text-end">{{ currency }} {{ tax_amount }}</td>
+                    </tr>
+                    <tr class="table-active">
+                        <th>Total</th>
+                        <th class="text-end">{{ currency }} {{ grand_total }}</th>
+                    </tr>
+                </table>
+                
+                <div class="alert alert-warning">
+                    <small>
+                        <i class="bi bi-info-circle"></i>
+                        Free cancellation until 24 hours before check-in.
+                        You'll pay {{ currency }} {{ grand_total }} now.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

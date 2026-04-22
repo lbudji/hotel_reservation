@@ -1,0 +1,38 @@
+<article class="col-md-6 col-xl-4">
+    <div class="listing-card tw-h-full tw-rounded-[28px] tw-border tw-border-white/50 tw-bg-white/80 tw-shadow-lg tw-shadow-slate-900/5 tw-transition tw-duration-300 hover:tw-scale-[1.02] hover:tw-shadow-xl hover:tw-shadow-slate-900/10">
+        <a href="{{ room.get_absolute_url }}" class="tw-block tw-overflow-hidden tw-rounded-t-[28px]">
+            <img src="{{ room.image.url }}" alt="{{ room.name }}" class="tw-h-72 tw-w-full tw-object-cover tw-transition tw-duration-500 hover:tw-scale-105">
+        </a>
+        <div class="tw-space-y-4 tw-p-5">
+            <div class="tw-flex tw-items-start tw-justify-between tw-gap-3">
+                <div>
+                    <div class="tw-flex tw-items-center tw-gap-2">
+                        <span class="tw-inline-flex tw-rounded-full tw-bg-indigo-50 tw-px-3 tw-py-1 tw-text-[11px] tw-font-semibold tw-uppercase tw-tracking-[0.18em] tw-text-indigo-600">{{ room.get_category_display }}</span>
+                        <span class="tw-text-xs tw-font-medium tw-text-slate-500">{{ room.location }}</span>
+                    </div>
+                    <h3 class="tw-mt-3 tw-font-display tw-text-2xl tw-font-semibold tw-text-slate-900">{{ room.name }}</h3>
+                </div>
+                <div class="tw-inline-flex tw-items-center tw-gap-1 tw-rounded-full tw-bg-slate-100 tw-px-3 tw-py-1 tw-text-sm tw-font-semibold tw-text-slate-700">
+                    <span>&#9733;</span>
+                    <span>{{ room.rating }}</span>
+                </div>
+            </div>
+
+            <p class="tw-text-sm tw-leading-7 tw-text-slate-600">{{ room.short_description }}</p>
+
+            <div class="tw-flex tw-flex-wrap tw-gap-2">
+                <span class="listing-chip">{{ room.capacity }} guests</span>
+                <span class="listing-chip">{{ room.bed_type }}</span>
+                <span class="listing-chip">{{ room.review_count }} reviews</span>
+            </div>
+
+            <div class="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-pt-2">
+                <div>
+                    <div class="tw-text-xs tw-font-medium tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">From</div>
+                    <div class="tw-font-display tw-text-2xl tw-font-semibold tw-text-slate-900">${{ room.price }} <span class="tw-font-sans tw-text-sm tw-font-medium tw-text-slate-500">/ night</span></div>
+                </div>
+                <a href="{{ room.get_absolute_url }}{% if check_in or check_out or guests %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% endif %}" class="btn app-gradient-button tw-rounded-full tw-px-4 tw-py-2.5 tw-text-sm tw-font-semibold tw-text-white">View</a>
+            </div>
+        </div>
+    </div>
+</article>
