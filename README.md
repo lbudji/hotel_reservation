@@ -90,9 +90,16 @@ python manage.py collectstatic
 python manage.py runserver
 ```
 
-8. **Access the Application**
+8. **Seed Demo Data for Analytics**
+```bash
+python manage.py seed_mass_data --hotels 300 --rooms-per-hotel 10 --users 600 --reservations 6000 --reviews 3000 --reset-generated
+```
+
+9. **Access the Application**
 - Main site: http://localhost:8000
-- Admin panel: http://localhost:8000/admin
+- Hotel catalog: http://localhost:8000/hotels/
+- Admin analytics: http://localhost:8000/dashboard/admin/
+- Django admin: http://localhost:8000/admin
 
 ## 📁 Project Structure
 

@@ -33,6 +33,7 @@ def home(request):
 
     return render(request, 'hotel/home.html', {
         'featured_hotels': featured_hotels,
+        'top_hotels': Hotel.objects.order_by('-stars', 'name')[:4],
         **room_context,
     })
 

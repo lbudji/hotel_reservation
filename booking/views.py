@@ -499,11 +499,18 @@ def admin_dashboard(request):
     )['total']
 
     total_inventory = RoomType.objects.aggregate(total=Coalesce(Sum('available_rooms'), Value(0), output_field=IntegerField()))['total']
-    booked_rooms = reservations.filter(status__in=ACTIVE_RESERVATION_STATUSES).aggregate(
+    occupancy_start = date_from or today
+    occupancy_end = date_to or today
+    occupancy_reservations = reservations.filter(
+        status__in=ACTIVE_RESERVATION_STATUSES,
+        check_in_date__lte=occupancy_end,
+        check_out_date__gt=occupancy_start,
+    )
+    booked_rooms = occupancy_reservations.aggregate(
         total=Coalesce(Sum('number_of_rooms'), Value(0), output_field=IntegerField())
     )['total']
     available_rooms = max(total_inventory - booked_rooms, 0)
-    occupancy_rate = round((booked_rooms / total_inventory) * 100, 1) if total_inventory else 0
+    occupancy_rate = min(round((booked_rooms / total_inventory) * 100, 1), 100) if total_inventory else 0
 
     revenue_series = []
     booking_series = []

@@ -1,10 +1,16 @@
-from django.shortcuts import render, redirect
+from datetime import timedelta
+
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.contrib import messages
+from django.db.models import Count, DecimalField, Q, Sum, Value
+from django.db.models.functions import Coalesce
+from django.shortcuts import render, redirect
 from django.utils import timezone
 
+from booking.models import Reservation
+from hotel.models import Hotel
 from .forms import StyledAuthenticationForm, StyledUserCreationForm
 from .models import UserProfile
 
@@ -62,6 +68,32 @@ def dashboard(request):
     past_list = reservations.filter(check_out_date__lt=today).exclude(status='cancelled')
     cancelled_list = reservations.filter(status='cancelled')
 
+    booking_trend = []
+    for index in range(6, -1, -1):
+        day = today - timedelta(days=index)
+        booking_trend.append({
+            'label': day.strftime('%b %d'),
+            'value': reservations.filter(created_at__date=day).count(),
+        })
+
+    total_spend = reservations.aggregate(
+        total=Coalesce(
+            Sum('total_price'),
+            Value(0),
+            output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
+    )['total']
+
+    top_hotels = (
+        Hotel.objects.annotate(
+            bookings=Count(
+                'room_types__reservations',
+                filter=Q(room_types__reservations__status__in=['confirmed', 'checked_in']),
+            ),
+        )
+        .order_by('-bookings', '-stars')[:5]
+    )
+
     return render(
         request,
         'dashboard.html',
@@ -72,6 +104,9 @@ def dashboard(request):
             'upcoming_list': upcoming_list[:8],
             'past_list': past_list[:8],
             'cancelled_list': cancelled_list[:8],
+            'total_spend': total_spend,
+            'booking_trend': booking_trend,
+            'top_hotels': top_hotels,
         },
     )
 
