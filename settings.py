@@ -6,11 +6,15 @@ from pathlib import Path
 # `settings.py` lives at the repository root in this project.
 BASE_DIR = Path(__file__).resolve().parent
 
-SECRET_KEY = 'your-secret-key-here'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'your-secret-key-here')
 
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True').lower() in {'1', 'true', 'yes', 'on'}
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -26,6 +30,9 @@ INSTALLED_APPS = [
     'hotel',
     'accounts',
     'booking.apps.BookingConfig',
+    'rest_framework',
+    'django_filters',
+    'api.apps.ApiConfig',
 ]
 
 if importlib.util.find_spec('crispy_forms') and importlib.util.find_spec('crispy_bootstrap5'):
@@ -40,6 +47,7 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -89,21 +97,27 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-LANGUAGE_CODE = 'fr-fr'
+LANGUAGE_CODE = 'en'
+LANGUAGES = [
+    ('en', 'English'),
+    ('fr', 'French'),
+    ('sw', 'Swahili'),
+]
+LOCALE_PATHS = [BASE_DIR / 'locale']
 TIME_ZONE = 'Africa/Lubumbashi'
 USE_I18N = True
 USE_TZ = True
 
 # Regional settings for RDC deployments.
 DEFAULT_CURRENCY = 'USD'
-SUPPORTED_CURRENCIES = ('USD', 'CDF')
+SUPPORTED_CURRENCIES = ('USD', 'CDF', 'EUR')
 LOCAL_MOBILE_PAYMENT_PROVIDERS = {
-    'flexpay': 'Flexpay',
-    'maxicash': 'MaxiCash',
-    'm_pesa': 'M-Pesa',
+    'airtel_money': 'Airtel Money',
+    'orange_money': 'Orange Money',
+    'mpesa': 'M-Pesa',
 }
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
@@ -118,3 +132,30 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Email settings (for production)
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ),
+    'DEFAULT_FILTER_BACKENDS': (
+        'django_filters.rest_framework.DjangoFilterBackend',
+        'rest_framework.filters.SearchFilter',
+        'rest_framework.filters.OrderingFilter',
+    ),
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': int(os.environ.get('API_PAGE_SIZE', 12)),
+}
+
+SIMPLE_JWT = {
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+DEFAULT_HOTEL_IMAGE_URL = (
+    'https://images.unsplash.com/photo-1566073771259-6a8506099945'
+    '?auto=format&fit=crop&w=1400&q=85'
+)
+DEFAULT_ROOM_IMAGE_URL = (
+    'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6'
+    '?auto=format&fit=crop&w=1400&q=85'
+)

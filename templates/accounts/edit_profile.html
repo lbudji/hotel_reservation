@@ -1,54 +1,60 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}Edit Profile{% endblock %}
+{% block title %}{% trans "Edit Profile" %} | HotelReserve{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-7">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h1 class="h3 mb-0">Edit profile</h1>
-                    <a href="{% url 'profile' %}" class="btn btn-outline-secondary btn-sm">Back to profile</a>
-                </div>
-                <p class="text-muted">Update your account and contact details used during booking.</p>
-
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="first_name" class="form-label">First name</label>
-                            <input type="text" name="first_name" id="first_name" class="form-control" value="{{ request.user.first_name }}">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="last_name" class="form-label">Last name</label>
-                            <input type="text" name="last_name" id="last_name" class="form-control" value="{{ request.user.last_name }}">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" name="email" id="email" class="form-control" value="{{ request.user.email }}">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="phone" class="form-label">Phone</label>
-                            <input type="text" name="phone" id="phone" class="form-control" value="{{ request.user.profile.phone }}">
-                        </div>
-                        <div class="col-12">
-                            <label for="address" class="form-label">Address</label>
-                            <textarea name="address" id="address" class="form-control" rows="3">{{ request.user.profile.address }}</textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="city" class="form-label">City</label>
-                            <input type="text" name="city" id="city" class="form-control" value="{{ request.user.profile.city }}">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="country" class="form-label">Country</label>
-                            <input type="text" name="country" id="country" class="form-control" value="{{ request.user.profile.country }}">
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary mt-4">Save changes</button>
-                </form>
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-lg-5">
+          <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+              <span class="eyebrow text-primary">{% trans "Profile" %}</span>
+              <h1 class="h3 fw-bold">{% trans "Update your details" %}</h1>
             </div>
+            <a href="{% url 'profile' %}" class="btn btn-outline-secondary">{% trans "Back" %}</a>
+          </div>
+          <form method="post" class="vstack gap-3">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="first_name" class="form-label">{% trans "First name" %}</label>
+                <input type="text" name="first_name" id="first_name" class="form-control" value="{{ request.user.first_name }}">
+              </div>
+              <div class="col-md-6">
+                <label for="last_name" class="form-label">{% trans "Last name" %}</label>
+                <input type="text" name="last_name" id="last_name" class="form-control" value="{{ request.user.last_name }}">
+              </div>
+              <div class="col-md-6">
+                <label for="email" class="form-label">{% trans "Email" %}</label>
+                <input type="email" name="email" id="email" class="form-control" value="{{ request.user.email }}">
+              </div>
+              <div class="col-md-6">
+                <label for="phone" class="form-label">{% trans "Phone" %}</label>
+                <input type="text" name="phone" id="phone" class="form-control" value="{{ request.user.profile.phone }}">
+              </div>
+              <div class="col-md-6">
+                <label for="city" class="form-label">{% trans "City" %}</label>
+                <input type="text" name="city" id="city" class="form-control" value="{{ request.user.profile.city }}">
+              </div>
+              <div class="col-md-6">
+                <label for="country" class="form-label">{% trans "Country" %}</label>
+                <input type="text" name="country" id="country" class="form-control" value="{{ request.user.profile.country }}">
+              </div>
+              <div class="col-12">
+                <label for="address" class="form-label">{% trans "Address" %}</label>
+                <textarea name="address" id="address" class="form-control" rows="4">{{ request.user.profile.address }}</textarea>
+              </div>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary btn-lg">{% trans "Save changes" %}</button>
+            </div>
+          </form>
         </div>
+      </div>
     </div>
-</div>
+  </div>
+</section>
 {% endblock %}

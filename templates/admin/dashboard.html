@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Admin Dashboard" %} | HotelReserve{% endblock %}
+
+{% block content %}
+{{ revenue_series|json_script:"revenue-data" }}
+{{ booking_series|json_script:"booking-data" }}
+
+<section class="bg-white border-bottom">
+  <div class="container py-5">
+    <div class="row g-4 align-items-end">
+      <div class="col-lg-8">
+        <span class="eyebrow text-primary">{% trans "Operations dashboard" %}</span>
+        <h1 class="display-6 fw-bold mb-2">{% trans "Revenue, bookings, and availability" %}</h1>
+        <p class="text-muted mb-0">{% trans "Live analytics calculated from reservations, payments, reviews, and room inventory." %}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{% url 'admin:index' %}" class="btn btn-outline-primary">{% trans "Django admin" %}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-light border-bottom">
+  <div class="container py-4">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-3 col-lg-2">
+        <label class="form-label" for="date_from">{% trans "From" %}</label>
+        <input type="date" class="form-control" id="date_from" name="date_from" value="{{ filters.date_from }}">
+      </div>
+      <div class="col-md-3 col-lg-2">
+        <label class="form-label" for="date_to">{% trans "To" %}</label>
+        <input type="date" class="form-control" id="date_to" name="date_to" value="{{ filters.date_to }}">
+      </div>
+      <div class="col-md-3 col-lg-2">
+        <label class="form-label" for="city">{% trans "City" %}</label>
+        <input type="text" class="form-control" id="city" name="city" value="{{ filters.city }}">
+      </div>
+      <div class="col-md-3 col-lg-2">
+        <label class="form-label" for="status">{% trans "Status" %}</label>
+        <select class="form-select" id="status" name="status">
+          <option value="">{% trans "Any status" %}</option>
+          {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-8 col-lg-3">
+        <label class="form-label" for="q">{% trans "Search" %}</label>
+        <input type="search" class="form-control" id="q" name="q" value="{{ filters.q }}" placeholder="Guest, email, hotel, reservation ID">
+      </div>
+      <div class="col-md-4 col-lg-1 d-grid">
+        <button type="submit" class="btn btn-primary">{% trans "Apply" %}</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card">
+        <span>{% trans "Total bookings" %}</span>
+        <strong>{{ metrics.total_bookings }}</strong>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card">
+        <span>{% trans "Total revenue" %}</span>
+        <strong>USD {{ metrics.total_revenue }}</strong>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card">
+        <span>{% trans "Occupancy rate" %}</span>
+        <strong>{{ metrics.occupancy_rate }}%</strong>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="metric-card">
+        <span>{% trans "Average rating" %}</span>
+        <strong>{{ metrics.average_rating }} / 5</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">{% trans "Revenue over time" %}</h2>
+            <span class="badge text-bg-light border">{% trans "14 days" %}</span>
+          </div>
+          <canvas id="revenueChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-3">{% trans "Occupancy" %}</h2>
+          <div class="progress dashboard-progress mb-3" role="progressbar" aria-valuenow="{{ metrics.occupancy_rate }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: {{ metrics.occupancy_rate }}%">{{ metrics.occupancy_rate }}%</div>
+          </div>
+          <div class="d-flex justify-content-between small">
+            <span>{% trans "Booked rooms" %}</span>
+            <strong>{{ metrics.booked_rooms }}</strong>
+          </div>
+          <div class="d-flex justify-content-between small">
+            <span>{% trans "Available rooms" %}</span>
+            <strong>{{ metrics.available_rooms }}</strong>
+          </div>
+          <hr>
+          <h3 class="h6 fw-bold">{% trans "Smart insights" %}</h3>
+          <ul class="list-unstyled small mb-0 vstack gap-2">
+            <li><i class="bi bi-stars text-primary me-2"></i>{% trans "Most booked room:" %} <strong>{% if most_booked_room %}{{ most_booked_room.get_room_type_display }}{% else %}{% trans "No data" %}{% endif %}</strong></li>
+            <li><i class="bi bi-calendar-week text-primary me-2"></i>{% trans "Peak day:" %} <strong>{% if peak_day %}{{ peak_day.label }}{% else %}{% trans "No data" %}{% endif %}</strong></li>
+            <li><i class="bi bi-exclamation-triangle text-warning me-2"></i>{{ low_availability|length }} {% trans "low availability alerts" %}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-3">{% trans "Bookings per day" %}</h2>
+          <canvas id="bookingChart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-3">{% trans "Top performing hotels" %}</h2>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead><tr><th>{% trans "Hotel" %}</th><th>{% trans "City" %}</th><th>{% trans "Bookings" %}</th><th>{% trans "Revenue" %}</th></tr></thead>
+              <tbody>
+                {% for hotel in top_hotels %}
+                  <tr>
+                    <td>{{ hotel.hotel__name|default:"Unassigned" }}</td>
+                    <td>{{ hotel.hotel__city|default:"-" }}</td>
+                    <td>{{ hotel.bookings }}</td>
+                    <td>USD {{ hotel.revenue }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="4" class="text-muted">{% trans "No hotel performance data yet." %}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-xl-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-3">{% trans "Latest bookings" %}</h2>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead><tr><th>{% trans "Guest" %}</th><th>{% trans "Hotel" %}</th><th>{% trans "Status" %}</th><th>{% trans "Total" %}</th></tr></thead>
+              <tbody>
+                {% for booking in latest_bookings %}
+                  <tr>
+                    <td>{{ booking.guest_first_name }} {{ booking.guest_last_name }}</td>
+                    <td>{{ booking.room_type.hotel.name }}</td>
+                    <td>{{ booking.get_status_display }}</td>
+                    <td>{{ booking.currency }} {{ booking.total_price }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="4" class="text-muted">{% trans "No bookings yet." %}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-3">{% trans "Recent users" %}</h2>
+          <div class="vstack gap-3">
+            {% for user_obj in recent_users %}
+              <div>
+                <strong>{{ user_obj.username }}</strong>
+                <div class="text-muted small">{{ user_obj.email|default:"No email" }}</div>
+              </div>
+            {% empty %}
+              <p class="text-muted mb-0">{% trans "No users yet." %}</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-3">{% trans "Top rooms" %}</h2>
+          <div class="vstack gap-3">
+            {% for room in top_rooms %}
+              <div>
+                <strong>{{ room.get_room_type_display }}</strong>
+                <div class="text-muted small">{{ room.hotel.name }} · {{ room.booking_count }} {% trans "bookings" %}</div>
+              </div>
+            {% empty %}
+              <p class="text-muted mb-0">{% trans "No room analytics yet." %}</p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>
+    const revenueData = JSON.parse(document.getElementById("revenue-data").textContent);
+    const bookingData = JSON.parse(document.getElementById("booking-data").textContent);
+
+    new Chart(document.getElementById("revenueChart"), {
+      type: "line",
+      data: {
+        labels: revenueData.map((item) => item.label),
+        datasets: [{
+          label: "Revenue",
+          data: revenueData.map((item) => item.value),
+          borderColor: "#0071c2",
+          backgroundColor: "rgba(0, 113, 194, 0.12)",
+          fill: true,
+          tension: 0.35
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById("bookingChart"), {
+      type: "bar",
+      data: {
+        labels: bookingData.map((item) => item.label),
+        datasets: [{
+          label: "Bookings",
+          data: bookingData.map((item) => item.value),
+          backgroundColor: "#10b981"
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+  </script>
+{% endblock %}

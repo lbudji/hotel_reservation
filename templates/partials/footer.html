@@ -1,0 +1,44 @@
+{% load i18n %}
+<footer class="footer-section bg-dark text-white mt-5">
+  <div class="container py-5">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="h4 fw-bold mb-3"><span class="text-primary">Hotel</span>Reserve</div>
+        <p class="text-white-50 mb-4">{% trans "A clean hotel booking experience for business trips, holidays, and local stays." %}</p>
+        <div class="d-flex gap-3">
+          <a href="#" class="footer-social" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="#" class="footer-social" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" class="footer-social" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <h2 class="h6 text-uppercase text-white-50">{% trans "Explore" %}</h2>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{% url 'home' %}">{% trans "Home" %}</a></li>
+          <li><a href="{% url 'room_search' %}">{% trans "Rooms" %}</a></li>
+          <li><a href="{% url 'hotel_list' %}">{% trans "Hotels" %}</a></li>
+        </ul>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <h2 class="h6 text-uppercase text-white-50">{% trans "Support" %}</h2>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{% url 'reservation_list' %}">{% trans "My bookings" %}</a></li>
+          <li><a href="{% url 'login' %}">{% trans "Login" %}</a></li>
+          <li><a href="{% url 'register' %}">{% trans "Create account" %}</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h2 class="h6 text-uppercase text-white-50">{% trans "Contact" %}</h2>
+        <p class="mb-2 text-white-50"><i class="bi bi-geo-alt me-2"></i>Kinshasa, DRC</p>
+        <p class="mb-2 text-white-50"><i class="bi bi-envelope me-2"></i>hello@hotelreserve.local</p>
+        <p class="mb-0 text-white-50"><i class="bi bi-telephone me-2"></i>+243 000 000 000</p>
+      </div>
+    </div>
+  </div>
+  <div class="border-top border-secondary-subtle">
+    <div class="container py-3 small text-white-50 d-flex flex-column flex-md-row justify-content-between gap-2">
+      <span>&copy; {% now "Y" %} HotelReserve</span>
+      <span>{% trans "Built with Django and Bootstrap 5." %}</span>
+    </div>
+  </div>
+</footer>

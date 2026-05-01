@@ -1,112 +1,201 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}Checkout | {{ room.name }}{% endblock %}
+{% block title %}{% trans "Checkout" %} | {{ room.name }}{% endblock %}
 
 {% block content %}
-<section class="container-xl tw-px-3 tw-pb-16 tw-pt-6 md:tw-px-6">
-    <div class="row g-4">
-        <div class="col-lg-7">
-            <div class="tw-rounded-[32px] tw-border tw-border-white/50 tw-bg-white/75 tw-p-6 tw-backdrop-blur-xl tw-shadow-lg tw-shadow-slate-900/5 md:tw-p-7">
-                <span class="section-label">Checkout</span>
-                <h1 class="section-title tw-mt-3">Complete your stay request</h1>
-                <p class="tw-mt-3 tw-text-sm tw-leading-7 tw-text-slate-600">This checkout flow captures all the information needed for a polished Airbnb-style reservation experience.</p>
-
-                {% if form.non_field_errors %}
-                    <div class="alert alert-danger tw-mt-4 tw-rounded-3xl tw-border-0 tw-bg-rose-50 tw-text-rose-700">
-                        {% for error in form.non_field_errors %}
-                            <div>{{ error }}</div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-
-                <form method="post" class="tw-mt-6 tw-space-y-4">
-                    {% csrf_token %}
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Check in</label>
-                            {{ form.check_in_date }}
-                            {% for error in form.check_in_date.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Check out</label>
-                            {{ form.check_out_date }}
-                            {% for error in form.check_out_date.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Guests</label>
-                            {{ form.guests }}
-                            {% for error in form.guests.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Guest name</label>
-                            {{ form.guest_full_name }}
-                            {% for error in form.guest_full_name.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Email address</label>
-                            {{ form.guest_email }}
-                            {% for error in form.guest_email.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Special requests</label>
-                            {{ form.notes }}
-                            {% for error in form.notes.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
-                        </div>
-                    </div>
-
-                    <div class="tw-flex tw-flex-wrap tw-gap-3 tw-pt-2">
-                        <button type="submit" class="btn app-gradient-button tw-rounded-full tw-px-6 tw-py-3 tw-text-sm tw-font-semibold tw-text-white">Confirm booking request</button>
-                        <a href="{{ room.get_absolute_url }}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="btn tw-rounded-full tw-border tw-border-slate-200 tw-bg-white tw-px-6 tw-py-3 tw-text-sm tw-font-semibold tw-text-slate-700">Back to listing</a>
-                    </div>
-                </form>
+<section class="checkout-hero">
+  <div class="container py-5">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7 reveal-item">
+        <span class="eyebrow text-primary">{% trans "Checkout" %}</span>
+        <h1 class="h2 fw-bold mb-3">{% trans "Complete your booking request" %}</h1>
+        <p class="text-muted mb-0">{% trans "Choose a payment option that works for local and international guests." %}</p>
+      </div>
+      <div class="col-lg-5 reveal-item">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between gap-3">
+              <div>
+                <h2 class="h5 fw-bold mb-1">{{ room.name }}</h2>
+                <div class="text-muted small">{{ room.location }}</div>
+              </div>
+              <span class="badge text-bg-primary align-self-start">{{ room.get_category_display }}</span>
             </div>
-        </div>
-
-        <div class="col-lg-5">
-            <div class="tw-sticky tw-top-28 tw-space-y-4">
-                <div class="tw-overflow-hidden tw-rounded-[32px] tw-border tw-border-white/50 tw-bg-white/75 tw-shadow-lg tw-shadow-slate-900/5">
-                    <img src="{{ room.image.url }}" alt="{{ room.name }}" class="tw-h-72 tw-w-full tw-object-cover">
-                    <div class="tw-p-6">
-                        <div class="tw-flex tw-items-center tw-justify-between tw-gap-3">
-                            <div>
-                                <div class="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">{{ room.get_category_display }}</div>
-                                <h2 class="tw-mt-2 tw-font-display tw-text-3xl tw-font-semibold tw-text-slate-900">{{ room.name }}</h2>
-                                <p class="tw-mt-2 tw-text-sm tw-text-slate-500">{{ room.location }}</p>
-                            </div>
-                            <div class="tw-inline-flex tw-items-center tw-gap-1 tw-rounded-full tw-bg-slate-100 tw-px-3 tw-py-1.5 tw-text-sm tw-font-semibold tw-text-slate-700">
-                                <span>&#9733;</span>
-                                <span>{{ room.rating }}</span>
-                            </div>
-                        </div>
-                        <p class="tw-mt-4 tw-text-sm tw-leading-7 tw-text-slate-600">{{ room.short_description }}</p>
-                    </div>
-                </div>
-
-                <div class="tw-rounded-[32px] tw-border tw-border-white/50 tw-bg-white/75 tw-p-6 tw-backdrop-blur-xl tw-shadow-lg tw-shadow-slate-900/5">
-                    <div class="tw-flex tw-items-center tw-justify-between">
-                        <h3 class="tw-font-display tw-text-2xl tw-font-semibold tw-text-slate-900">Price summary</h3>
-                        <span class="tw-text-sm tw-font-medium tw-text-slate-500">{{ nights }} night{{ nights|pluralize }}</span>
-                    </div>
-                    <div class="tw-mt-5 tw-space-y-4">
-                        <div class="summary-row">
-                            <span>${{ room.price }} x {{ nights|default:'0' }} nights</span>
-                            <strong>${{ subtotal }}</strong>
-                        </div>
-                        <div class="summary-row">
-                            <span>Service fee</span>
-                            <strong>${{ service_fee }}</strong>
-                        </div>
-                        <div class="summary-row summary-row--total">
-                            <span>Total</span>
-                            <strong>${{ total }}</strong>
-                        </div>
-                    </div>
-                    <div class="tw-mt-5 tw-rounded-3xl tw-bg-slate-50 tw-p-4 tw-text-sm tw-leading-7 tw-text-slate-600">
-                        Free cancellation within 24 hours. Your request is saved through the Django booking layer for the next payment step.
-                    </div>
-                </div>
+            <hr>
+            <div class="row g-2 small">
+              <div class="col-6 text-muted">{% trans "Check-in" %}</div>
+              <div class="col-6 text-end fw-semibold">{{ check_in }}</div>
+              <div class="col-6 text-muted">{% trans "Check-out" %}</div>
+              <div class="col-6 text-end fw-semibold">{{ check_out }}</div>
+              <div class="col-6 text-muted">{% trans "Guests" %}</div>
+              <div class="col-6 text-end fw-semibold">{{ guests }}</div>
+              <div class="col-6 text-muted">{% trans "Nights" %}</div>
+              <div class="col-6 text-end fw-semibold">{{ nights }}</div>
             </div>
+            <hr>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted">{% trans "Total" %}</span>
+              <strong class="fs-4">{{ form.currency.value|default:'USD' }} {{ total }}</strong>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
+</section>
+
+<section class="container pb-5">
+  <div class="row g-4">
+    <div class="col-lg-7 reveal-item">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h4 fw-bold mb-1">{% trans "Guest and payment information" %}</h2>
+          <p class="text-muted">{% trans "Mobile money, card, and cash are supported." %}</p>
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger" data-auto-dismiss>
+              {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <form method="post" data-validate-search data-payment-form>
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">{% trans "Check-in" %}</label>
+                {{ form.check_in_date }}
+                {% for error in form.check_in_date.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{% trans "Check-out" %}</label>
+                {{ form.check_out_date }}
+                {% for error in form.check_out_date.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{% trans "Guests" %}</label>
+                {{ form.guests }}
+                {% for error in form.guests.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{% trans "Currency" %}</label>
+                {{ form.currency }}
+                {% for error in form.currency.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{% trans "Guest name" %}</label>
+                {{ form.guest_full_name }}
+                {% for error in form.guest_full_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{% trans "Email address" %}</label>
+                {{ form.guest_email }}
+                {% for error in form.guest_email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <label class="form-label fw-semibold">{% trans "Payment method" %}</label>
+              <div class="row g-3 payment-choice-grid">
+                {% for radio in form.payment_method %}
+                  <div class="col-md-6">
+                    <label class="payment-choice-card">
+                      {{ radio.tag }}
+                      <span class="payment-choice-icon">
+                        {% if radio.choice_value == 'airtel_money' %}AM{% elif radio.choice_value == 'orange_money' %}OM{% elif radio.choice_value == 'mpesa' %}MP{% elif radio.choice_value == 'card' %}CARD{% else %}Cash{% endif %}
+                      </span>
+                      <span>
+                        <strong>{{ radio.choice_label }}</strong>
+                        <small>
+                          {% if radio.choice_value == 'cash' %}
+                            {% trans "Pay at hotel reception" %}
+                          {% elif radio.choice_value == 'card' %}
+                            {% trans "Visa or Mastercard" %}
+                          {% else %}
+                            {% trans "Mobile money payment" %}
+                          {% endif %}
+                        </small>
+                      </span>
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+              {% for error in form.payment_method.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="mt-3 d-none" data-payment-section="mobile">
+              <label class="form-label">{% trans "Mobile money phone number" %}</label>
+              {{ form.mobile_money_phone }}
+              {% for error in form.mobile_money_phone.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="mt-3 d-none" data-payment-section="card">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label">{% trans "Card number" %}</label>
+                  {{ form.card_number }}
+                  {% for error in form.card_number.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">{% trans "Expiry" %}</label>
+                  {{ form.card_expiry }}
+                  {% for error in form.card_expiry.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">{% trans "CVV" %}</label>
+                  {{ form.card_cvv }}
+                  {% for error in form.card_cvv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">{% trans "Name on card" %}</label>
+                  {{ form.name_on_card }}
+                  {% for error in form.name_on_card.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-light border mt-3 d-none" data-payment-section="cash">
+              {% trans "Payment will be completed at hotel reception." %}
+            </div>
+
+            <div class="mt-3">
+              <label class="form-label">{% trans "Special requests" %}</label>
+              {{ form.notes }}
+              {% for error in form.notes.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+              <button type="submit" class="btn btn-primary" data-loading-button>{% trans "Confirm booking request" %}</button>
+              <a href="{% url 'room_detail' room.slug %}{% if check_in or check_out or guests %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% endif %}" class="btn btn-outline-secondary">{% trans "Back to stay" %}</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <aside class="col-lg-5 reveal-item">
+      <div class="card booking-widget border-0 shadow-sm">
+        <img src="{{ room.image_url }}" alt="{{ room.name }}" class="card-img-top object-fit-cover" style="height: 240px;">
+        <div class="card-body p-4">
+          <h3 class="h5 fw-bold">{{ room.name }}</h3>
+          <p class="text-muted small">{{ room.short_description }}</p>
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span>{% trans "Room rate" %}</span>
+            <strong>{{ form.currency.value|default:'USD' }} {{ subtotal }}</strong>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span>{% trans "Service fee" %}</span>
+            <strong>{{ form.currency.value|default:'USD' }} {{ service_fee }}</strong>
+          </div>
+          <div class="d-flex justify-content-between py-3 fs-5">
+            <span>{% trans "Total" %}</span>
+            <strong>{{ form.currency.value|default:'USD' }} {{ total }}</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
 </section>
 {% endblock %}

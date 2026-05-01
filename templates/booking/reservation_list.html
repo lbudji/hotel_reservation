@@ -1,50 +1,83 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}My Reservations{% endblock %}
+{% block title %}{% trans "My Reservations" %} | HotelReserve{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end mb-4">
-    <div>
-        <h1 class="mb-1">My Reservations</h1>
-        <p class="text-muted mb-0">Review your current and past hotel bookings in one place.</p>
+<section class="bg-white border-bottom">
+  <div class="container py-5">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <span class="eyebrow text-primary">{% trans "Booking dashboard" %}</span>
+        <h1 class="display-6 fw-bold mb-2">{% trans "Your stays and payment history" %}</h1>
+        <p class="text-muted mb-0">{% trans "Track every reservation from draft to confirmation." %}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{% url 'hotel_list' %}" class="btn btn-primary">{% trans "Book another stay" %}</a>
+      </div>
     </div>
-    <a href="{% url 'hotel_list' %}" class="btn btn-outline-primary mt-3 mt-lg-0">Book another stay</a>
-</div>
+  </div>
+</section>
 
-{% if reservations %}
-    <div class="row g-4">
-        {% for reservation in reservations %}
-            <div class="col-12">
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-                            <div>
-                                <h2 class="h5 mb-1">{{ reservation.room_type.hotel.name }}</h2>
-                                <div class="text-muted mb-2">{{ reservation.room_type.get_room_type_display }}</div>
-                                <div class="small">
-                                    {{ reservation.check_in_date }} to {{ reservation.check_out_date }}
-                                    | {{ reservation.number_of_nights }} night{{ reservation.number_of_nights|pluralize }}
-                                    | {{ reservation.number_of_rooms }} room{{ reservation.number_of_rooms|pluralize }}
-                                </div>
-                            </div>
-                            <div class="text-lg-end">
-                                <div class="mb-2">
-                                    <span class="badge {% if reservation.status == 'confirmed' %}bg-success{% elif reservation.status == 'pending' %}bg-warning text-dark{% elif reservation.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
-                                        {{ reservation.get_status_display }}
-                                    </span>
-                                </div>
-                                <div class="fw-semibold mb-2">{{ reservation.currency }} {{ reservation.total_price }}</div>
-                                <a href="{% url 'reservation_detail' reservation.reservation_id %}" class="btn btn-outline-primary btn-sm">View reservation</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<section class="container py-5">
+  <div class="row g-3 mb-5">
+    <div class="col-sm-6 col-lg-3"><div class="stat-box"><span>{% trans "Total" %}</span><strong>{{ stats.total }}</strong></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="stat-box"><span>{% trans "Upcoming" %}</span><strong>{{ stats.upcoming }}</strong></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="stat-box"><span>{% trans "Confirmed" %}</span><strong>{{ stats.confirmed }}</strong></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="stat-box"><span>{% trans "Pending" %}</span><strong>{{ stats.pending }}</strong></div></div>
+  </div>
+
+  <div class="vstack gap-3">
+    {% for reservation in reservations %}
+      <article class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="row g-4 align-items-center">
+            <div class="col-md-2">
+              <img src="{{ reservation.room_type.image_url }}" class="reservation-thumb rounded" alt="{{ reservation.room_type.get_room_type_display }}">
             </div>
-        {% endfor %}
-    </div>
-{% else %}
-    <div class="alert alert-light border">
-        You have no reservations yet. Start by browsing hotels and choosing your dates.
-    </div>
-{% endif %}
+            <div class="col-md-6">
+              <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge text-bg-light border">ID {{ reservation.reservation_id|stringformat:"s"|slice:":8"|upper }}</span>
+                <span class="badge {% if reservation.status == 'confirmed' %}text-bg-success{% elif reservation.status == 'pending' %}text-bg-warning{% elif reservation.status == 'cancelled' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
+                  {{ reservation.get_status_display }}
+                </span>
+                <span class="badge {% if reservation.payment_status == 'completed' %}text-bg-success{% elif reservation.payment_status == 'failed' %}text-bg-danger{% else %}text-bg-light border{% endif %}">
+                  {{ reservation.get_payment_status_display }}
+                </span>
+              </div>
+              <h2 class="h5 fw-bold mb-1">{{ reservation.room_type.hotel.name }}</h2>
+              <p class="text-muted mb-2">{{ reservation.room_type.get_room_type_display }} · {{ reservation.room_type.hotel.city }}</p>
+              <div class="small text-muted">
+                {{ reservation.check_in_date }} - {{ reservation.check_out_date }} ·
+                {{ reservation.number_of_guests }} {% trans "guests" %} ·
+                {{ reservation.number_of_rooms }} {% trans "rooms" %}
+              </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <div class="h5 text-primary fw-bold mb-1">{{ reservation.currency }} {{ reservation.total_price }}</div>
+              <div class="text-muted small mb-3">{{ reservation.number_of_nights }} {% trans "nights" %}</div>
+              <div class="d-flex flex-column flex-sm-row justify-content-md-end gap-2">
+                <a href="{% url 'reservation_detail' reservation.reservation_id %}" class="btn btn-outline-primary btn-sm">{% trans "View" %}</a>
+                {% if reservation.status == 'pending' %}
+                  <a href="{% url 'payment' reservation.reservation_id %}" class="btn btn-primary btn-sm">{% trans "Pay" %}</a>
+                {% endif %}
+                {% if reservation.can_cancel %}
+                  <a href="{% url 'cancel_reservation' reservation.reservation_id %}" class="btn btn-outline-danger btn-sm">{% trans "Cancel" %}</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+          <h2 class="h5 fw-bold">{% trans "No reservations yet" %}</h2>
+          <p class="text-muted">{% trans "Once you book your first stay, it will appear here." %}</p>
+          <a href="{% url 'hotel_list' %}" class="btn btn-primary">{% trans "Browse hotels" %}</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

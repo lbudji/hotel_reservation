@@ -1,68 +1,175 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}Explore stays | HotelReserve{% endblock %}
+{% block title %}{% trans "Browse Rooms" %} | HotelReserve{% endblock %}
 
 {% block content %}
-<section class="container-xl tw-px-3 tw-pb-10 tw-pt-6 md:tw-px-6">
-    <div class="tw-rounded-[32px] tw-border tw-border-white/60 tw-bg-white/70 tw-p-5 tw-backdrop-blur-xl tw-shadow-lg tw-shadow-slate-900/5 md:tw-p-6">
-        <div class="row g-4 align-items-end">
-            <div class="col-lg-7">
-                <span class="section-label">Airbnb-style discovery</span>
-                <h1 class="section-title tw-mt-3">Find the right room for your next stay</h1>
-                <p class="tw-mt-3 tw-max-w-2xl tw-text-sm tw-leading-7 tw-text-slate-600">Filter by destination, guests, and category to surface the most relevant listings instantly.</p>
-            </div>
-            <div class="col-lg-5">
-                <form method="get" class="row g-2">
-                    <div class="col-sm-6">
-                        <input type="text" name="location" value="{{ location_query }}" placeholder="Location" class="form-control tw-rounded-2xl tw-border-0 tw-bg-slate-50 tw-px-4 tw-py-3 tw-shadow-sm">
-                    </div>
-                    <div class="col-sm-3">
-                        <input type="number" min="1" name="guests" value="{{ guests_query }}" placeholder="Guests" class="form-control tw-rounded-2xl tw-border-0 tw-bg-slate-50 tw-px-4 tw-py-3 tw-shadow-sm">
-                    </div>
-                    <div class="col-sm-3 d-grid">
-                        <button type="submit" class="btn app-gradient-button tw-rounded-2xl tw-px-4 tw-py-3 tw-text-sm tw-font-semibold tw-text-white">Update</button>
-                    </div>
-                    <div class="col-sm-6">
-                        <input type="date" name="check_in" value="{{ check_in }}" class="form-control tw-rounded-2xl tw-border-0 tw-bg-slate-50 tw-px-4 tw-py-3 tw-shadow-sm">
-                    </div>
-                    <div class="col-sm-6">
-                        <input type="date" name="check_out" value="{{ check_out }}" class="form-control tw-rounded-2xl tw-border-0 tw-bg-slate-50 tw-px-4 tw-py-3 tw-shadow-sm">
-                    </div>
-                    {% if search_query %}
-                        <input type="hidden" name="q" value="{{ search_query }}">
-                    {% endif %}
-                </form>
-            </div>
-        </div>
-
-        <div class="tw-mt-5 tw-flex tw-flex-wrap tw-gap-3">
-            <a href="{% url 'room_list' %}{% if location_query or guests_query or check_in or check_out %}?location={{ location_query }}&guests={{ guests_query }}&check_in={{ check_in }}&check_out={{ check_out }}{% endif %}" class="filter-chip{% if not selected_category %} is-active{% endif %}">All</a>
-            {% for value, label in category_choices %}
-                <a href="{% url 'room_list' %}?category={{ value }}&location={{ location_query }}&guests={{ guests_query }}&check_in={{ check_in }}&check_out={{ check_out }}" class="filter-chip{% if selected_category == value %} is-active{% endif %}">{{ label }}</a>
-            {% endfor %}
-        </div>
+<!-- Hero Section -->
+<section class="page-hero bg-light border-bottom animate-on-scroll">
+  <div class="container py-5">
+    <div class="row align-items-end g-4">
+      <div class="col-lg-8">
+        <h1 class="display-5 fw-bold mb-2">{% trans "Find Your Perfect Stay" %}</h1>
+        <p class="text-muted mb-0">{% trans "Discover amazing rooms and book with confidence" %}</p>
+      </div>
     </div>
+  </div>
 </section>
 
-<section class="container-xl tw-px-3 tw-pb-16 md:tw-px-6">
-    {% if rooms_setup_required %}
-        <div class="setup-state">
-            <h2 class="tw-font-display tw-text-3xl tw-font-semibold tw-text-slate-900">Listing catalog is waiting on setup</h2>
-            <p class="tw-mt-3 tw-text-sm tw-leading-7 tw-text-slate-600">Run `manage.py migrate` and `manage.py seed_rooms` to populate the database-backed listings.</p>
-        </div>
-    {% else %}
-        <div class="row g-4">
-            {% for room in rooms %}
-                {% include 'partials/room_card.html' with room=room check_in=check_in check_out=check_out guests=guests_query %}
-            {% empty %}
-                <div class="col-12">
-                    <div class="setup-state">
-                        <h2 class="tw-font-display tw-text-3xl tw-font-semibold tw-text-slate-900">No stays match your search</h2>
-                        <p class="tw-mt-3 tw-text-sm tw-leading-7 tw-text-slate-600">Try a different location, reduce filters, or browse the full collection again.</p>
-                    </div>
+<!-- Search Bar -->
+<section class="section-padding bg-white border-bottom animate-on-scroll animate-delay-1">
+  <div class="container">
+    <div class="card shadow-sm rounded-3 border-0">
+      <div class="card-body p-4">
+        <form method="get" action="{% url 'room_search' %}" class="row g-3 align-items-end" data-validate-search>
+          <div class="col-lg-3">
+            <label class="form-label fw-semibold">{% trans "Destination" %}</label>
+            <input type="text" name="location" value="{{ location_query }}" class="form-control rounded-2" placeholder="City or location">
+          </div>
+          <div class="col-lg-2">
+            <label class="form-label fw-semibold">{% trans "Check-in" %}</label>
+            <input type="date" name="check_in" value="{{ check_in }}" class="form-control rounded-2">
+          </div>
+          <div class="col-lg-2">
+            <label class="form-label fw-semibold">{% trans "Check-out" %}</label>
+            <input type="date" name="check_out" value="{{ check_out }}" class="form-control rounded-2">
+          </div>
+          <div class="col-lg-2">
+            <label class="form-label fw-semibold">{% trans "Guests" %}</label>
+            <input type="number" min="1" name="guests" value="{{ guests_query|default:'1' }}" class="form-control rounded-2">
+          </div>
+          <div class="col-lg-3 d-grid">
+            <button type="submit" class="btn btn-primary btn-lg fw-semibold rounded-2" data-loading-button>
+              <i class="bi bi-search"></i> {% trans "Search" %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Results Section -->
+<section class="section-padding">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Sidebar Filters -->
+      <aside class="col-lg-3">
+        <div class="card border-0 shadow-sm rounded-3 filter-card">
+          <div class="card-header bg-light border-bottom p-4 rounded-top-3">
+            <h5 class="fw-bold mb-0">{% trans "Filters" %}</h5>
+          </div>
+          
+          <div class="card-body p-4">
+            <form method="get" action="{% url 'room_search' %}">
+              <input type="hidden" name="location" value="{{ location_query }}">
+              <input type="hidden" name="check_in" value="{{ check_in }}">
+              <input type="hidden" name="check_out" value="{{ check_out }}">
+
+              <!-- Capacity Filter -->
+              <div class="mb-4">
+                <label class="form-label fw-semibold">{% trans "Guest Capacity" %}</label>
+                <input type="number" min="1" name="guests" value="{{ guests_query }}" class="form-control rounded-2">
+              </div>
+
+              <!-- Category Filter -->
+              <div class="mb-4">
+                <label class="form-label fw-semibold">{% trans "Room Type" %}</label>
+                <select name="category" class="form-select rounded-2">
+                  <option value="">{% trans "All types" %}</option>
+                  {% for value, label in category_choices %}
+                    <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Amenities Filter -->
+              <div class="mb-4">
+                <label class="form-label fw-semibold mb-3">{% trans "Amenities" %}</label>
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" id="wifi" name="wifi">
+                  <label class="form-check-label" for="wifi">
+                    <i class="bi bi-wifi"></i> {% trans "Free WiFi" %}
+                  </label>
                 </div>
-            {% endfor %}
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" id="parking" name="parking">
+                  <label class="form-check-label" for="parking">
+                    <i class="bi bi-p-square"></i> {% trans "Parking" %}
+                  </label>
+                </div>
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" id="breakfast" name="breakfast">
+                  <label class="form-check-label" for="breakfast">
+                    <i class="bi bi-cup-hot"></i> {% trans "Breakfast" %}
+                  </label>
+                </div>
+              </div>
+
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary fw-semibold rounded-2">
+                  {% trans "Apply Filters" %}
+                </button>
+                <a href="{% url 'room_search' %}" class="btn btn-outline-secondary fw-semibold rounded-2">
+                  {% trans "Reset" %}
+                </a>
+              </div>
+            </form>
+          </div>
         </div>
-    {% endif %}
+      </aside>
+
+      <!-- Room Listings -->
+      <div class="col-lg-9">
+        <!-- Results Header -->
+        <div class="d-flex justify-content-between align-items-center mb-5 animate-on-scroll">
+          <div>
+            <h2 class="h4 fw-bold mb-1">
+              <i class="bi bi-house"></i> {{ rooms|length }} {% trans "available stays" %}
+            </h2>
+            {% if location_query %}
+              <p class="text-muted small mb-0">
+                {% trans "in" %} <strong>{{ location_query }}</strong>
+              </p>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if rooms_setup_required %}
+          <div class="alert alert-info rounded-3 border-0 animate-on-scroll">
+            <strong>{% trans "Setup required:" %}</strong> 
+            {% trans "Run" %} <code>python manage.py migrate</code> {% trans "and" %} 
+            <code>python manage.py seed_rooms</code> {% trans "to populate rooms." %}
+          </div>
+        {% else %}
+          {% if rooms %}
+            <div class="row g-4">
+              {% for room in rooms %}
+                <div class="col-lg-4 col-md-6 animate-on-scroll animate-delay-{{ forloop.counter }}">
+                  {% include 'partials/room_card.html' with room=room check_in=check_in check_out=check_out guests=guests_query %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <!-- Empty State -->
+            <div class="card border-0 shadow-sm rounded-3 animate-on-scroll">
+              <div class="card-body p-5 text-center">
+                <div class="mb-3">
+                  <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                </div>
+                <h3 class="h5 fw-bold mb-2">{% trans "No stays match your search" %}</h3>
+                <p class="text-muted mb-4">
+                  {% trans "Try adjusting your dates, location, or filters" %}
+                </p>
+                <a href="{% url 'room_search' %}" class="btn btn-primary rounded-2">
+                  {% trans "View All Rooms" %}
+                </a>
+              </div>
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
 </section>
 {% endblock %}

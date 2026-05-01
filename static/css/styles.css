@@ -1,0 +1,812 @@
+:root {
+  --brand-blue: #0071c2;
+  --brand-blue-dark: #005fa3;
+  --soft-bg: #f6f8fb;
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --shadow-soft: 0 12px 34px rgba(15, 23, 42, 0.08);
+  --shadow-hover: 0 20px 46px rgba(15, 23, 42, 0.14);
+  --radius: 18px;
+}
+
+* {
+  scroll-behavior: smooth;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: #f8f9fa;
+  color: var(--ink);
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.navbar-brand {
+  font-family: "Poppins", "Inter", sans-serif;
+}
+
+.text-primary,
+.navbar-brand span {
+  color: var(--brand-blue) !important;
+}
+
+/* Forms & Inputs */
+.form-control,
+.form-select {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  transition: all 180ms ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 0.2rem rgba(0, 113, 194, 0.25);
+}
+
+.form-control-lg {
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+
+.form-label {
+  color: var(--ink);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+/* Buttons */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  transition: all 180ms ease;
+}
+
+.btn-lg {
+  border-radius: 12px;
+  padding: 0.75rem 2rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--brand-blue);
+  --bs-btn-border-color: var(--brand-blue);
+  --bs-btn-hover-bg: var(--brand-blue-dark);
+  --bs-btn-hover-border-color: var(--brand-blue-dark);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brand-blue);
+  --bs-btn-border-color: var(--brand-blue);
+}
+
+.btn-outline-primary:hover {
+  --bs-btn-bg: var(--brand-blue);
+  --bs-btn-border-color: var(--brand-blue);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Cards */
+.card {
+  border-radius: 12px;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 200ms ease;
+}
+
+.card.shadow-sm {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.card.rounded-3 {
+  border-radius: 16px;
+}
+
+.card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+/* Badge Styles */
+.badge {
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+}
+
+.badge.rounded-2 {
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+}
+
+/* Navigation */
+.site-header {
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  transition: box-shadow 180ms ease;
+}
+
+.site-header.is-scrolled {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+.nav-link {
+  color: var(--ink);
+  transition: all 180ms ease;
+}
+
+.nav-link:hover {
+  color: var(--brand-blue);
+}
+
+.navbar-brand {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.dropdown-item {
+  transition: all 180ms ease;
+}
+
+.dropdown-item:hover,
+.dropdown-item:active {
+  background-color: #f0f7ff;
+  color: var(--brand-blue);
+}
+
+/* Hero Sections */
+.home-hero {
+  background: url("https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=80") center/cover no-repeat;
+}
+
+.home-hero.bg-light {
+  background: none;
+}
+
+.text-white-75 {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Search Section */
+.search-panel {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  max-width: 1120px;
+  padding: 2rem;
+}
+
+/* Spacing */
+.section-padding {
+  padding: 5rem 0;
+}
+
+.section-padding.py-5 {
+  padding: 3rem 0;
+}
+
+/* Typography */
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.section-title {
+  margin-bottom: 2rem;
+}
+
+/* Room Cards */
+.room-card,
+.service-card,
+.testimonial-card,
+.filter-card,
+.booking-card,
+.detail-gallery,
+.stat-box {
+  border-radius: var(--radius);
+}
+
+.room-card-hover {
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.room-card-hover:hover {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  transform: scale(1.02);
+}
+
+.room-card__image-wrap {
+  display: block;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+
+.room-card__image {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 260ms ease;
+  width: 100%;
+}
+
+.room-card:hover .room-card__image {
+  transform: scale(1.04);
+}
+
+.room-price {
+  color: var(--brand-blue);
+  font-weight: 800;
+}
+
+/* Service Cards */
+.service-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 2rem 1.5rem;
+}
+
+.service-icon {
+  color: var(--brand-blue);
+  display: block;
+  font-size: 2.25rem;
+  margin-bottom: 1rem;
+}
+
+/* Testimonials */
+.testimonial-carousel {
+  max-width: 760px;
+}
+
+.testimonial-card {
+  background: var(--soft-bg);
+  padding: 3rem;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  filter: invert(1);
+}
+
+/* Page Layout */
+.page-hero {
+  background: var(--soft-bg);
+}
+
+.filter-card {
+  position: sticky;
+  top: 94px;
+}
+
+.detail-gallery__image {
+  max-height: 560px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.booking-card {
+  top: 94px;
+}
+
+/* Stats & Amenities */
+.stat-box,
+.amenity-tile {
+  background: var(--soft-bg);
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 1.125rem;
+}
+
+.stat-box span {
+  color: var(--muted);
+  display: block;
+  font-size: 0.875rem;
+}
+
+.stat-box strong {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+/* Footer */
+.footer-section {
+  margin-top: auto;
+}
+
+.footer-links a,
+.footer-social {
+  color: rgba(255, 255, 255, 0.68);
+  text-decoration: none;
+}
+
+.footer-links li + li {
+  margin-top: 10px;
+}
+
+.footer-links a:hover,
+.footer-social:hover {
+  color: #fff;
+}
+
+.footer-social {
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  display: inline-flex;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+}
+
+/* Payment Methods */
+.payment-choice-card {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  height: 100%;
+  padding: 14px;
+}
+
+.payment-choice-card:hover,
+.payment-choice-card:has(input:checked) {
+  border-color: rgba(0, 113, 194, 0.7);
+  box-shadow: 0 12px 28px rgba(0, 113, 194, 0.12);
+}
+
+.payment-choice-icon {
+  align-items: center;
+  background: #eef7ff;
+  border-radius: 12px;
+  color: var(--brand-blue);
+  display: inline-flex;
+  flex: 0 0 48px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  height: 48px;
+  justify-content: center;
+}
+
+.payment-choice-card small {
+  color: var(--muted);
+  display: block;
+}
+
+/* Image Enhancements */
+img {
+  transition: transform 300ms ease, filter 300ms ease;
+}
+
+.img-fluid {
+  display: block;
+}
+
+.img-zoom {
+  overflow: hidden;
+}
+
+.img-zoom img {
+  transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.img-zoom:hover img {
+  transform: scale(1.08);
+}
+
+.img-hero {
+  object-fit: cover;
+  width: 100%;
+  height: 500px;
+  position: relative;
+}
+
+@media (max-width: 768px) {
+  .img-hero {
+    height: 350px;
+  }
+}
+
+/* Gallery Styles */
+.gallery-container {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #f0f0f0;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 300ms ease;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms ease;
+}
+
+.gallery-item:hover img {
+  transform: scale(1.1);
+  filter: brightness(1.1);
+}
+
+.gallery-item-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 300ms ease;
+  color: white;
+  font-size: 2rem;
+}
+
+.gallery-item:hover .gallery-item-overlay {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Image Modal */
+.modal-fullscreen-sm-down .modal-body {
+  padding: 0;
+}
+
+.image-modal-content {
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+}
+
+.image-modal-content img {
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+/* Scroll Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Scroll Observer Classes */
+.animate-on-scroll {
+  opacity: 0;
+  animation: fadeInUp 0.6s ease forwards;
+}
+
+.animate-on-scroll.animate-delay-1 {
+  animation-delay: 0.1s;
+}
+
+.animate-on-scroll.animate-delay-2 {
+  animation-delay: 0.2s;
+}
+
+.animate-on-scroll.animate-delay-3 {
+  animation-delay: 0.3s;
+}
+
+.animate-on-scroll.animate-delay-4 {
+  animation-delay: 0.4s;
+}
+
+.card.animate-on-scroll {
+  animation-name: fadeInUp;
+}
+
+/* Carousel Enhancements */
+.carousel-inner {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.carousel-item img {
+  object-fit: cover;
+  height: 400px;
+}
+
+@media (max-width: 768px) {
+  .carousel-item img {
+    height: 300px;
+  }
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+  width: 4rem;
+  transition: all 200ms ease;
+}
+
+.carousel-control-prev:hover,
+.carousel-control-next:hover {
+  background: rgba(0, 0, 0, 0.5);
+  width: 5rem;
+}
+
+/* Button Animations */
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.btn:active::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn-lg {
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* Form Animations */
+.form-control.is-active,
+.form-select.is-active {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 0.2rem rgba(0, 113, 194, 0.25);
+}
+
+.form-control,
+.form-select {
+  transition: all 200ms ease;
+}
+
+/* Loading State */
+.is-loading {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.is-loading::after {
+  content: '';
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: translateY(-50%) rotate(360deg);
+  }
+}
+
+/* Hover Lift Effect */
+.hover-lift {
+  transition: all 300ms ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Badge Animations */
+.badge {
+  transition: all 200ms ease;
+}
+
+.badge:hover {
+  transform: scale(1.05);
+}
+
+/* Utility Classes */
+.min-vh-100 {
+  min-height: 100vh;
+}
+
+.opacity-75 {
+  opacity: 0.75;
+}
+
+.sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+@media (max-width: 991.98px) {
+  .filter-card,
+  .booking-card {
+    position: static !important;
+  }
+
+  .section-padding {
+    padding: 3rem 0;
+  }
+
+  .sticky-top {
+    position: static;
+  }
+}
+
+.room-card-image,
+.hotel-card-image {
+  height: 220px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.room-type-image,
+.booking-summary-image {
+  height: 240px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.reservation-thumb {
+  height: 96px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.hotel-gallery-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.hotel-gallery-grid .gallery-item {
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+}
+
+.hotel-gallery-grid__main {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.metric-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: var(--shadow-soft);
+  padding: 1.25rem;
+}
+
+.metric-card span {
+  color: var(--muted);
+  display: block;
+  font-size: 0.875rem;
+}
+
+.metric-card strong {
+  display: block;
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  margin-top: 0.35rem;
+}
+
+.dashboard-progress {
+  height: 1.4rem;
+}
+
+.avatar {
+  align-items: center;
+  display: inline-flex;
+  font-size: 2rem;
+  height: 80px;
+  justify-content: center;
+  width: 80px;
+}
+
+@media (max-width: 767.98px) {
+  .hotel-gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hotel-gallery-grid__main {
+    grid-column: span 2;
+  }
+
+  .reservation-thumb {
+    height: 180px;
+  }
+}

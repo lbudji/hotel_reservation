@@ -13,6 +13,27 @@ from rooms.models import Room
 ACTIVE_RESERVATION_STATUSES = ('confirmed', 'checked_in')
 
 
+class CurrencyChoices(models.TextChoices):
+    USD = 'USD', 'US Dollar'
+    CDF = 'CDF', 'Congolese Franc'
+    EUR = 'EUR', 'Euro'
+
+
+class PaymentMethodChoices(models.TextChoices):
+    AIRTEL_MONEY = 'airtel_money', 'Airtel Money'
+    ORANGE_MONEY = 'orange_money', 'Orange Money'
+    MPESA = 'mpesa', 'M-Pesa'
+    CARD = 'card', 'Bank Card'
+    CASH = 'cash', 'Cash Payment'
+
+
+class PaymentStatusChoices(models.TextChoices):
+    PENDING = 'pending', 'Pending'
+    COMPLETED = 'completed', 'Completed'
+    FAILED = 'failed', 'Failed'
+    REFUNDED = 'refunded', 'Refunded'
+
+
 class ReservationQuerySet(models.QuerySet):
     def active(self):
         return self.filter(status__in=ACTIVE_RESERVATION_STATUSES)
@@ -35,17 +56,11 @@ class Reservation(models.Model):
         ('no_show', 'No Show'),
     ]
     
-    PAYMENT_STATUS_CHOICES = [
-        ('pending', 'Pending'),
-        ('paid', 'Paid'),
-        ('partially_paid', 'Partially Paid'),
-        ('refunded', 'Refunded'),
-        ('cancelled', 'Cancelled'),
-    ]
+    PAYMENT_STATUS_CHOICES = PaymentStatusChoices.choices
     
     reservation_id = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reservations')
-    room_type = models.ForeignKey(RoomType, on_delete=models.CASCADE)
+    room_type = models.ForeignKey(RoomType, on_delete=models.CASCADE, related_name='reservations')
     check_in_date = models.DateField()
     check_out_date = models.DateField()
     number_of_guests = models.IntegerField(default=1)
@@ -53,7 +68,11 @@ class Reservation(models.Model):
     
     # Status
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending')
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default=PaymentStatusChoices.PENDING,
+    )
     
     # Pricing
     room_price = models.DecimalField(max_digits=10, decimal_places=2)
@@ -61,8 +80,8 @@ class Reservation(models.Model):
     tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     currency = models.CharField(
         max_length=3,
-        choices=RoomType.CurrencyChoices.choices,
-        default=RoomType.CurrencyChoices.USD,
+        choices=CurrencyChoices.choices,
+        default=CurrencyChoices.USD,
     )
     
     # Guest Information
@@ -79,8 +98,8 @@ class Reservation(models.Model):
     cancelled_at = models.DateTimeField(null=True, blank=True)
     
     # Payment
-    payment_method = models.CharField(max_length=50, blank=True)
-    transaction_id = models.CharField(max_length=100, blank=True)
+    payment_method = models.CharField(max_length=30, choices=PaymentMethodChoices.choices, blank=True)
+    transaction_id = models.CharField(max_length=200, blank=True, null=True)
 
     objects = ReservationQuerySet.as_manager()
     
@@ -111,39 +130,24 @@ class Reservation(models.Model):
         ordering = ['-created_at']
 
 class Payment(models.Model):
-    class StatusChoices(models.TextChoices):
-        PENDING = 'pending', 'Pending'
-        SUCCESSFUL = 'successful', 'Successful'
-        FAILED = 'failed', 'Failed'
-        REFUNDED = 'refunded', 'Refunded'
-        CANCELLED = 'cancelled', 'Cancelled'
-
-    PAYMENT_METHODS = [
-        ('credit_card', 'Credit Card'),
-        ('debit_card', 'Debit Card'),
-        ('paypal', 'PayPal'),
-        ('flexpay', 'Flexpay'),
-        ('maxicash', 'MaxiCash'),
-        ('m_pesa', 'M-Pesa'),
-        ('bank_transfer', 'Bank Transfer'),
-        ('cash', 'Cash'),
-    ]
+    StatusChoices = PaymentStatusChoices
+    PAYMENT_METHODS = PaymentMethodChoices.choices
     
     reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name='payments')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(
         max_length=3,
-        choices=RoomType.CurrencyChoices.choices,
-        default=RoomType.CurrencyChoices.USD,
+        choices=CurrencyChoices.choices,
+        default=CurrencyChoices.USD,
     )
-    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHODS)
-    transaction_id = models.CharField(max_length=100, unique=True)
+    payment_method = models.CharField(max_length=30, choices=PAYMENT_METHODS)
+    transaction_id = models.CharField(max_length=200, unique=True)
     transaction_reference = models.CharField(max_length=120, unique=True, db_index=True)
     payment_date = models.DateTimeField(auto_now_add=True)
     status = models.CharField(
         max_length=20,
         choices=StatusChoices.choices,
-        default=StatusChoices.PENDING,
+            default=PaymentStatusChoices.PENDING,
     )
     
     # Card details (in real app, this should be encrypted)
@@ -177,9 +181,23 @@ class CheckoutIntent(models.Model):
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     service_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(
+        max_length=3,
+        choices=CurrencyChoices.choices,
+        default=CurrencyChoices.USD,
+    )
     guest_full_name = models.CharField(max_length=150)
     guest_email = models.EmailField()
     notes = models.TextField(blank=True)
+    payment_method = models.CharField(max_length=30, choices=PaymentMethodChoices.choices, blank=True)
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PaymentStatusChoices.choices,
+        default=PaymentStatusChoices.PENDING,
+    )
+    transaction_id = models.CharField(max_length=200, blank=True, null=True)
+    mobile_money_phone = models.CharField(max_length=30, blank=True)
+    card_last_four = models.CharField(max_length=4, blank=True)
     status = models.CharField(
         max_length=20,
         choices=StatusChoices.choices,

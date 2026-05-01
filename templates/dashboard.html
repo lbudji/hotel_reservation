@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "My Dashboard" %} | HotelReserve{% endblock %}
+
+{% block content %}
+<section class="bg-white border-bottom">
+  <div class="container py-5">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <span class="eyebrow text-primary">{% trans "Guest dashboard" %}</span>
+        <h1 class="display-6 fw-bold mb-2">{% trans "Welcome back" %}, {{ user.first_name|default:user.username }}</h1>
+        <p class="text-muted mb-0">{% trans "Manage upcoming stays, booking history, and profile details." %}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{% url 'room_search' %}" class="btn btn-primary">{% trans "New booking" %}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="row g-4 mb-5">
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4 text-center">
+          <div class="avatar bg-primary text-white rounded-circle mx-auto mb-3">
+            <i class="bi bi-person"></i>
+          </div>
+          <h2 class="h5 fw-bold">{{ user.first_name|default:user.username }}</h2>
+          <p class="text-muted small">{{ user.email }}</p>
+          <div class="d-grid gap-2">
+            <a href="{% url 'profile' %}" class="btn btn-outline-primary">{% trans "Profile" %}</a>
+            <a href="{% url 'edit_profile' %}" class="btn btn-outline-secondary">{% trans "Edit details" %}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="row g-3">
+        <div class="col-sm-6"><div class="stat-box"><span>{% trans "Total bookings" %}</span><strong class="fs-3">{{ total_bookings|default:0 }}</strong></div></div>
+        <div class="col-sm-6"><div class="stat-box"><span>{% trans "Upcoming stays" %}</span><strong class="fs-3">{{ upcoming_bookings|default:0 }}</strong></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom">
+      <ul class="nav nav-tabs card-header-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">
+            {% trans "Upcoming" %}
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
+            {% trans "History" %}
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="cancelled-tab" data-bs-toggle="tab" data-bs-target="#cancelled" type="button" role="tab">
+            {% trans "Cancelled" %}
+          </button>
+        </li>
+      </ul>
+    </div>
+    <div class="card-body p-4">
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="upcoming" role="tabpanel">
+          {% include 'partials/reservation_rows.html' with reservations=upcoming_list empty_text="No upcoming bookings" %}
+        </div>
+        <div class="tab-pane fade" id="past" role="tabpanel">
+          {% include 'partials/reservation_rows.html' with reservations=past_list empty_text="No past bookings" %}
+        </div>
+        <div class="tab-pane fade" id="cancelled" role="tabpanel">
+          {% include 'partials/reservation_rows.html' with reservations=cancelled_list empty_text="No cancelled bookings" %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,9 +1,0 @@
-.tw-transition {
-    transition: all 0.3s ease;
-}
-
-.tw-hover\:tw-scale-105:hover {
-    transform: scale(1.05);
-}
-
-/* Additional custom styles if needed */

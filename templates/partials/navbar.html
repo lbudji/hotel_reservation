@@ -1,0 +1,106 @@
+{% load i18n %}
+<header class="site-header sticky-top" data-navbar>
+  <nav class="navbar navbar-expand-lg bg-white shadow-sm">
+    <div class="container-fluid px-4 py-3">
+      <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+        <span class="text-primary">Hotel</span>Reserve
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="{% trans 'Toggle navigation' %}">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 gap-2">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'home' %}">{% trans "Home" %}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'room_search' %}">{% trans "Browse Rooms" %}</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'hotel_list' %}">{% trans "Hotels" %}</a>
+          </li>
+
+          <!-- Language Dropdown -->
+          <li class="nav-item dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              {% get_current_language as CURRENT_LANGUAGE %}{{ CURRENT_LANGUAGE|upper }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% get_available_languages as LANGUAGES %}
+              {% for language_code, language_name in LANGUAGES %}
+                <li>
+                  <form action="{% url 'set_language' %}" method="post" class="m-0">
+                    {% csrf_token %}
+                    <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                    <input name="language" type="hidden" value="{{ language_code }}">
+                    <button type="submit" class="dropdown-item{% if language_code == CURRENT_LANGUAGE %} active{% endif %}">
+                      {% if language_code == 'fr' %}Français{% elif language_code == 'sw' %}Kiswahili{% else %}English{% endif %}
+                    </button>
+                  </form>
+                </li>
+              {% endfor %}
+            </ul>
+          </li>
+
+          <!-- Authentication -->
+          {% if user.is_authenticated %}
+            <!-- User Dropdown -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username }}
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" href="{% url 'user_dashboard' %}">
+                    <i class="bi bi-speedometer2"></i> {% trans "Dashboard" %}
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'profile' %}">
+                    <i class="bi bi-person"></i> {% trans "My Profile" %}
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'reservation_list' %}">
+                    <i class="bi bi-calendar-check"></i> {% trans "My Bookings" %}
+                  </a>
+                </li>
+                {% if user.is_staff %}
+                  <li><hr class="dropdown-divider"></li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'admin_dashboard' %}">
+                      <i class="bi bi-graph-up-arrow"></i> {% trans "Admin analytics" %}
+                    </a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="{% url 'admin:index' %}">
+                      <i class="bi bi-sliders"></i> {% trans "Django admin" %}
+                    </a>
+                  </li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="post" action="{% url 'logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item text-danger">
+                      <i class="bi bi-box-arrow-right"></i> {% trans "Logout" %}
+                    </button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          {% else %}
+            <!-- Guest Actions -->
+            <li class="nav-item">
+              <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">{% trans "Login" %}</a>
+            </li>
+            <li class="nav-item">
+              <a href="{% url 'register' %}" class="btn btn-primary btn-sm">{% trans "Register" %}</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

@@ -3,24 +3,34 @@ from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.db import transaction
-from django.db.models import IntegerField, Q, Sum, Value
+from django.db.models import Count, DecimalField, IntegerField, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from hotel.models import RoomType
+from hotel.models import Review, RoomType
 from rooms.models import Room
 
-from .forms import CheckoutForm, PaymentForm, ReservationForm
-from .models import CheckoutIntent, Payment, Reservation
+from .forms import CheckoutForm, MOBILE_MONEY_METHODS, PaymentForm, ReservationForm
+from .models import (
+    ACTIVE_RESERVATION_STATUSES,
+    CheckoutIntent,
+    Payment,
+    PaymentMethodChoices,
+    PaymentStatusChoices,
+    Reservation,
+)
 
 
 LOCAL_MOBILE_PAYMENT_PROVIDERS = {
-    'flexpay': 'Flexpay',
-    'maxicash': 'MaxiCash',
-    'm_pesa': 'M-Pesa',
+    PaymentMethodChoices.AIRTEL_MONEY: 'Airtel Money',
+    PaymentMethodChoices.ORANGE_MONEY: 'Orange Money',
+    PaymentMethodChoices.MPESA: 'M-Pesa',
+    PaymentMethodChoices.CASH: 'Cash',
 }
 
 
@@ -83,31 +93,20 @@ def _build_transaction_reference(provider_code):
 def _process_card_payment(reservation, cleaned_data):
     card_number = cleaned_data.get('card_number', '')
     return {
-        'payment_method': cleaned_data['payment_method'],
-        'status': Payment.StatusChoices.SUCCESSFUL,
-        'transaction_id': f"TXN-{uuid.uuid4().hex[:10].upper()}",
-        'transaction_reference': _build_transaction_reference(cleaned_data['payment_method']),
+        'payment_method': PaymentMethodChoices.CARD,
+        'status': PaymentStatusChoices.COMPLETED,
+        'transaction_id': f"CARD-{uuid.uuid4().hex[:10].upper()}",
+        'transaction_reference': _build_transaction_reference(PaymentMethodChoices.CARD),
         'card_last_four': card_number[-4:] if card_number else '',
         'card_brand': 'Visa' if card_number else '',
     }
 
 
-def _process_paypal_payment(reservation, cleaned_data):
-    return {
-        'payment_method': cleaned_data['payment_method'],
-        'status': Payment.StatusChoices.SUCCESSFUL,
-        'transaction_id': f"PAYPAL-{uuid.uuid4().hex[:10].upper()}",
-        'transaction_reference': _build_transaction_reference('paypal'),
-        'card_last_four': '',
-        'card_brand': '',
-    }
-
-
-def _prepare_mobile_money_payment(reservation, provider_code):
-    # Async hooks for Flexpay / MaxiCash / M-Pesa can later replace this stub.
+def _prepare_pending_payment(reservation, provider_code):
+    # Async provider callbacks can later mark mobile money payments as completed.
     return {
         'payment_method': provider_code,
-        'status': Payment.StatusChoices.PENDING,
+        'status': PaymentStatusChoices.PENDING,
         'transaction_id': f"{provider_code.upper()}-{uuid.uuid4().hex[:10].upper()}",
         'transaction_reference': _build_transaction_reference(provider_code),
         'card_last_four': '',
@@ -115,13 +114,23 @@ def _prepare_mobile_money_payment(reservation, provider_code):
     }
 
 
+def _prepare_cash_payment(reservation, cleaned_data):
+    return {
+        'payment_method': PaymentMethodChoices.CASH,
+        'status': PaymentStatusChoices.PENDING,
+        'transaction_id': f"CASH-{uuid.uuid4().hex[:10].upper()}",
+        'transaction_reference': _build_transaction_reference(PaymentMethodChoices.CASH),
+        'card_last_four': '',
+        'card_brand': '',
+    }
+
+
 PAYMENT_PROCESSORS = {
-    'credit_card': _process_card_payment,
-    'debit_card': _process_card_payment,
-    'paypal': _process_paypal_payment,
-    'flexpay': lambda reservation, data: _prepare_mobile_money_payment(reservation, 'flexpay'),
-    'maxicash': lambda reservation, data: _prepare_mobile_money_payment(reservation, 'maxicash'),
-    'm_pesa': lambda reservation, data: _prepare_mobile_money_payment(reservation, 'm_pesa'),
+    PaymentMethodChoices.CARD: _process_card_payment,
+    PaymentMethodChoices.AIRTEL_MONEY: lambda reservation, data: _prepare_pending_payment(reservation, PaymentMethodChoices.AIRTEL_MONEY),
+    PaymentMethodChoices.ORANGE_MONEY: lambda reservation, data: _prepare_pending_payment(reservation, PaymentMethodChoices.ORANGE_MONEY),
+    PaymentMethodChoices.MPESA: lambda reservation, data: _prepare_pending_payment(reservation, PaymentMethodChoices.MPESA),
+    PaymentMethodChoices.CASH: _prepare_cash_payment,
 }
 
 
@@ -149,9 +158,19 @@ def checkout(request, slug):
                 subtotal=subtotal,
                 service_fee=service_fee,
                 total=total,
+                currency=form.cleaned_data['currency'],
                 guest_full_name=form.cleaned_data['guest_full_name'],
                 guest_email=form.cleaned_data['guest_email'],
                 notes=form.cleaned_data['notes'],
+                payment_method=form.cleaned_data['payment_method'],
+                payment_status=(
+                    PaymentStatusChoices.COMPLETED
+                    if form.cleaned_data['payment_method'] == PaymentMethodChoices.CARD
+                    else PaymentStatusChoices.PENDING
+                ),
+                transaction_id=_build_transaction_reference(form.cleaned_data['payment_method']),
+                mobile_money_phone=form.cleaned_data.get('mobile_money_phone', ''),
+                card_last_four=(form.cleaned_data.get('card_number') or '')[-4:],
                 status=CheckoutIntent.StatusChoices.CONFIRMED,
             )
 
@@ -171,6 +190,8 @@ def checkout(request, slug):
                 else ''
             ),
             'guest_email': request.user.email if request.user.is_authenticated else '',
+            'currency': 'USD',
+            'payment_method': PaymentMethodChoices.CASH,
         }
         form = CheckoutForm(initial=initial, max_guests=room.capacity)
 
@@ -263,6 +284,7 @@ def create_reservation(request, room_type_id):
             reservation.tax_amount = tax_amount
             reservation.currency = room_type.currency
             reservation.status = 'pending'
+            reservation.payment_status = PaymentStatusChoices.PENDING
             reservation.full_clean()
             reservation.save()
 
@@ -361,7 +383,7 @@ def payment(request, reservation_id):
 
                 reservation.refresh_from_db()
 
-                if payment.status == Payment.StatusChoices.SUCCESSFUL:
+                if payment.status == PaymentStatusChoices.COMPLETED:
                     messages.success(request, 'Payment successful! Your reservation is now confirmed.')
                 else:
                     provider_name = LOCAL_MOBILE_PAYMENT_PROVIDERS.get(payment.payment_method, payment.payment_method)
@@ -394,9 +416,25 @@ def reservation_detail(request, reservation_id):
 
 @login_required
 def reservation_list(request):
-    reservations = Reservation.objects.filter(user=request.user).order_by('-created_at')
+    reservations = (
+        Reservation.objects.filter(user=request.user)
+        .select_related('room_type', 'room_type__hotel')
+        .prefetch_related('payments')
+        .order_by('-created_at')
+    )
+    today = timezone.localdate()
     return render(request, 'booking/reservation_list.html', {
         'reservations': reservations,
+        'stats': {
+            'total': reservations.count(),
+            'confirmed': reservations.filter(status='confirmed').count(),
+            'pending': reservations.filter(status='pending').count(),
+            'cancelled': reservations.filter(status='cancelled').count(),
+            'upcoming': reservations.filter(
+                status__in=['pending', 'confirmed'],
+                check_in_date__gte=today,
+            ).count(),
+        },
     })
 
 
@@ -419,3 +457,123 @@ def cancel_reservation(request, reservation_id):
     return render(request, 'booking/cancel_reservation.html', {
         'reservation': reservation,
     })
+
+
+@staff_member_required
+def admin_dashboard(request):
+    today = timezone.localdate()
+    date_from = request.GET.get('date_from')
+    date_to = request.GET.get('date_to')
+    city = request.GET.get('city', '').strip()
+    status = request.GET.get('status', '').strip()
+    search = request.GET.get('q', '').strip()
+
+    reservations = Reservation.objects.select_related('user', 'room_type', 'room_type__hotel')
+    if date_from:
+        reservations = reservations.filter(check_in_date__gte=date_from)
+    if date_to:
+        reservations = reservations.filter(check_out_date__lte=date_to)
+    if city:
+        reservations = reservations.filter(room_type__hotel__city__icontains=city)
+    if status:
+        reservations = reservations.filter(status=status)
+    if search:
+        reservations = reservations.filter(
+            Q(reservation_id__icontains=search)
+            | Q(guest_first_name__icontains=search)
+            | Q(guest_last_name__icontains=search)
+            | Q(guest_email__icontains=search)
+            | Q(room_type__hotel__name__icontains=search)
+        )
+
+    payments = Payment.objects.select_related('reservation', 'reservation__room_type__hotel')
+    if city:
+        payments = payments.filter(reservation__room_type__hotel__city__icontains=city)
+
+    revenue = payments.filter(status=PaymentStatusChoices.COMPLETED).aggregate(
+        total=Coalesce(
+            Sum('amount'),
+            Value(Decimal('0.00')),
+            output_field=DecimalField(max_digits=12, decimal_places=2),
+        )
+    )['total']
+
+    total_inventory = RoomType.objects.aggregate(total=Coalesce(Sum('available_rooms'), Value(0), output_field=IntegerField()))['total']
+    booked_rooms = reservations.filter(status__in=ACTIVE_RESERVATION_STATUSES).aggregate(
+        total=Coalesce(Sum('number_of_rooms'), Value(0), output_field=IntegerField())
+    )['total']
+    available_rooms = max(total_inventory - booked_rooms, 0)
+    occupancy_rate = round((booked_rooms / total_inventory) * 100, 1) if total_inventory else 0
+
+    revenue_series = []
+    booking_series = []
+    for index in range(13, -1, -1):
+        day = today - timedelta(days=index)
+        day_payments = payments.filter(payment_date__date=day, status=PaymentStatusChoices.COMPLETED).aggregate(
+            total=Coalesce(
+                Sum('amount'),
+                Value(Decimal('0.00')),
+                output_field=DecimalField(max_digits=12, decimal_places=2),
+            )
+        )['total']
+        revenue_series.append({'label': day.strftime('%b %d'), 'value': float(day_payments)})
+        booking_series.append({'label': day.strftime('%b %d'), 'value': reservations.filter(created_at__date=day).count()})
+
+    top_hotels = (
+        RoomType.objects.values('hotel__name', 'hotel__city')
+        .annotate(
+            bookings=Count('reservations'),
+            revenue=Coalesce(
+                Sum(
+                    'reservations__payments__amount',
+                    filter=Q(reservations__payments__status=PaymentStatusChoices.COMPLETED),
+                ),
+                Value(Decimal('0.00')),
+                output_field=DecimalField(max_digits=12, decimal_places=2),
+            ),
+        )
+        .order_by('-revenue', '-bookings')[:5]
+    )
+
+    top_rooms = (
+        RoomType.objects.select_related('hotel')
+        .annotate(booking_count=Count('reservations'))
+        .order_by('-booking_count', 'price_per_night')[:5]
+    )
+    most_booked_room = top_rooms[0] if top_rooms else None
+    peak_day = max(booking_series, key=lambda item: item['value']) if booking_series else None
+    low_availability = RoomType.objects.select_related('hotel').filter(available_rooms__lte=2).order_by('available_rooms')[:6]
+
+    context = {
+        'filters': {
+            'date_from': date_from or '',
+            'date_to': date_to or '',
+            'city': city,
+            'status': status,
+            'q': search,
+        },
+        'status_choices': Reservation.STATUS_CHOICES,
+        'metrics': {
+            'total_bookings': reservations.count() + CheckoutIntent.objects.filter(status=CheckoutIntent.StatusChoices.CONFIRMED).count(),
+            'total_revenue': revenue,
+            'occupancy_rate': occupancy_rate,
+            'available_rooms': available_rooms,
+            'booked_rooms': booked_rooms,
+            'average_rating': Review.objects.aggregate(avg=Coalesce(Sum('rating'), Value(0), output_field=IntegerField()))['avg'],
+            'review_count': Review.objects.count(),
+        },
+        'revenue_series': revenue_series,
+        'booking_series': booking_series,
+        'top_hotels': top_hotels,
+        'latest_bookings': reservations[:10],
+        'recent_users': User.objects.order_by('-date_joined')[:8],
+        'top_rooms': top_rooms,
+        'most_booked_room': most_booked_room,
+        'peak_day': peak_day,
+        'low_availability': low_availability,
+    }
+    if context['metrics']['review_count']:
+        context['metrics']['average_rating'] = round(context['metrics']['average_rating'] / context['metrics']['review_count'], 1)
+    else:
+        context['metrics']['average_rating'] = 0
+    return render(request, 'admin/dashboard.html', context)

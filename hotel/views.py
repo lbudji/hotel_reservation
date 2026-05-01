@@ -6,11 +6,35 @@ from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import ReservationSearchForm, ReviewForm
-from .models import Hotel, Review, Room
+from .models import Hotel, Review
+from rooms.models import Room
+from rooms.utils import room_table_ready
 
 def home(request):
     featured_hotels = Hotel.objects.all()[:6]
-    return render(request, 'hotel/home.html', {'featured_hotels': featured_hotels})
+    if room_table_ready():
+        available_rooms = Room.objects.available()
+        featured_rooms = list(available_rooms.featured()[:6]) or list(available_rooms[:6])
+        room_context = {
+            'featured_rooms': featured_rooms[:3],
+            'popular_rooms': featured_rooms,
+            'room_count': available_rooms.count(),
+            'starting_price': available_rooms.order_by('price').values_list('price', flat=True).first(),
+            'rooms_setup_required': False,
+        }
+    else:
+        room_context = {
+            'featured_rooms': [],
+            'popular_rooms': [],
+            'room_count': 0,
+            'starting_price': None,
+            'rooms_setup_required': True,
+        }
+
+    return render(request, 'hotel/home.html', {
+        'featured_hotels': featured_hotels,
+        **room_context,
+    })
 
 def hotel_list(request):
     form = ReservationSearchForm(request.GET or None)
@@ -53,7 +77,10 @@ def hotel_detail(request, pk):
     available_rooms = room_types
     check_in = request.GET.get('check_in')
     check_out = request.GET.get('check_out')
-    rooms_requested = int(request.GET.get('rooms', 1))
+    try:
+        rooms_requested = max(int(request.GET.get('rooms', 1)), 1)
+    except (TypeError, ValueError):
+        rooms_requested = 1
     
     if check_in and check_out:
         try:
@@ -64,16 +91,16 @@ def hotel_detail(request, pk):
                 messages.error(request, "La date de depart doit etre posterieure a la date d'arrivee.")
             else:
                 overlap_filter = (
-                    Q(reservation__status__in=['confirmed', 'checked_in']) &
-                    Q(reservation__check_in_date__lt=check_out_date) &
-                    Q(reservation__check_out_date__gt=check_in_date)
+                    Q(reservations__status__in=['confirmed', 'checked_in']) &
+                    Q(reservations__check_in_date__lt=check_out_date) &
+                    Q(reservations__check_out_date__gt=check_in_date)
                 )
 
                 # Aggregate reserved quantities directly in SQL so availability stays correct for room types with stock > 1.
                 available_rooms = (
                     room_types.annotate(
                         reserved_rooms=Coalesce(
-                            Sum('reservation__number_of_rooms', filter=overlap_filter),
+                            Sum('reservations__number_of_rooms', filter=overlap_filter),
                             Value(0),
                             output_field=IntegerField(),
                         )
@@ -87,11 +114,18 @@ def hotel_detail(request, pk):
     if request.method == 'POST' and request.user.is_authenticated:
         review_form = ReviewForm(request.POST)
         if review_form.is_valid():
-            review = review_form.save(commit=False)
-            review.hotel = hotel
-            review.user = request.user
-            review.save()
-            messages.success(request, 'Thank you for your review!')
+            _, created = Review.objects.update_or_create(
+                hotel=hotel,
+                user=request.user,
+                defaults={
+                    'rating': review_form.cleaned_data['rating'],
+                    'comment': review_form.cleaned_data['comment'],
+                },
+            )
+            messages.success(
+                request,
+                'Thank you for your review!' if created else 'Your review has been updated.',
+            )
             return redirect('hotel_detail', pk=hotel.pk)
     else:
         review_form = ReviewForm()
@@ -122,9 +156,9 @@ def search_availability(request):
             hotels = hotels.filter(city__icontains=city)
 
         overlap_filter = (
-            Q(reservation__status__in=['confirmed', 'checked_in']) &
-            Q(reservation__check_in_date__lt=check_out) &
-            Q(reservation__check_out_date__gt=check_in)
+            Q(reservations__status__in=['confirmed', 'checked_in']) &
+            Q(reservations__check_in_date__lt=check_out) &
+            Q(reservations__check_out_date__gt=check_in)
         )
 
         # The availability query is now computed with filtered aggregates instead of Python loops + count().
@@ -133,7 +167,7 @@ def search_availability(request):
                 hotel.room_types.filter(capacity__gte=guests)
                 .annotate(
                     reserved_rooms=Coalesce(
-                        Sum('reservation__number_of_rooms', filter=overlap_filter),
+                        Sum('reservations__number_of_rooms', filter=overlap_filter),
                         Value(0),
                         output_field=IntegerField(),
                     )
@@ -150,44 +184,3 @@ def search_availability(request):
         'form': form,
         'available_hotels': available_hotels,
     })
-
-def home(request):
-    rooms = Room.objects.all()[:6]  # Display top 6 rooms on homepage
-    return render(request, 'hotel/home.html', {'rooms': rooms})
-
-def search_results(request):
-    query = request.GET.get('location', '')
-    check_in = request.GET.get('check_in')
-    check_out = request.GET.get('check_out')
-    guests = request.GET.get('guests')
-    min_price = request.GET.get('min_price')
-    max_price = request.GET.get('max_price')
-    capacity = request.GET.get('capacity')
-    room_type = request.GET.get('room_type')
-    amenities = request.GET.getlist('amenities')
-    
-    rooms = Room.objects.filter(
-        Q(location__icontains=query) | Q(title__icontains=query),
-        available_rooms__gt=0
-    )
-    
-    if min_price:
-        rooms = rooms.filter(price_per_night__gte=min_price)
-    if max_price:
-        rooms = rooms.filter(price_per_night__lte=max_price)
-    if capacity:
-        rooms = rooms.filter(capacity__gte=capacity)
-    if room_type:
-        rooms = rooms.filter(room_type=room_type)
-    if amenities:
-        rooms = rooms.filter(amenities__name__in=amenities).distinct()
-    
-    # Sorting: default by price, can add more options
-    sort_by = request.GET.get('sort', 'price_per_night')
-    rooms = rooms.order_by(sort_by)
-    
-    return render(request, 'hotel/search_results.html', {'rooms': rooms, 'query': query})
-
-def room_detail(request, room_id):
-    room = get_object_or_404(Room, id=room_id)
-    return render(request, 'hotel/room_detail.html', {'room': room})

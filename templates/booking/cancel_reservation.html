@@ -1,30 +1,31 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}Cancel Reservation{% endblock %}
+{% block title %}{% trans "Cancel Reservation" %} | HotelReserve{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-7">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h1 class="h3 mb-3">Cancel reservation</h1>
-                <p class="text-muted">Please confirm that you want to cancel this booking.</p>
-
-                <div class="border rounded p-3 bg-light mb-4">
-                    <div class="fw-semibold">{{ reservation.room_type.hotel.name }}</div>
-                    <div class="text-muted mb-2">{{ reservation.room_type.get_room_type_display }}</div>
-                    <div>Stay: {{ reservation.check_in_date }} to {{ reservation.check_out_date }}</div>
-                    <div>Total: {{ reservation.currency }} {{ reservation.total_price }}</div>
-                    <div>Status: {{ reservation.get_status_display }}</div>
-                </div>
-
-                <form method="post" class="d-flex gap-2">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">Yes, cancel reservation</button>
-                    <a href="{% url 'reservation_detail' reservation.reservation_id %}" class="btn btn-outline-secondary">Keep reservation</a>
-                </form>
-            </div>
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-lg-5">
+          <span class="eyebrow text-danger">{% trans "Cancellation" %}</span>
+          <h1 class="h3 fw-bold mb-3">{% trans "Review before cancelling" %}</h1>
+          <p class="text-muted">{% trans "This action will release the selected room inventory for the dates below." %}</p>
+          <div class="row g-3 my-4">
+            <div class="col-md-6"><div class="stat-box"><span>{% trans "Hotel" %}</span><strong>{{ reservation.room_type.hotel.name }}</strong></div></div>
+            <div class="col-md-6"><div class="stat-box"><span>{% trans "Room" %}</span><strong>{{ reservation.room_type.get_room_type_display }}</strong></div></div>
+            <div class="col-md-6"><div class="stat-box"><span>{% trans "Stay" %}</span><strong>{{ reservation.check_in_date }} - {{ reservation.check_out_date }}</strong></div></div>
+            <div class="col-md-6"><div class="stat-box"><span>{% trans "Total" %}</span><strong>{{ reservation.currency }} {{ reservation.total_price }}</strong></div></div>
+          </div>
+          <form method="post" class="d-flex flex-column flex-sm-row gap-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-lg">{% trans "Yes, cancel reservation" %}</button>
+            <a href="{% url 'reservation_detail' reservation.reservation_id %}" class="btn btn-outline-secondary btn-lg">{% trans "Keep reservation" %}</a>
+          </form>
         </div>
+      </div>
     </div>
-</div>
+  </div>
+</section>
 {% endblock %}

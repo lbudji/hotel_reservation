@@ -1,5 +1,6 @@
 from django.db.models import Q
 from django.shortcuts import render
+from django.utils import timezone
 from django.views.generic import DetailView, ListView
 
 from .models import Room
@@ -96,4 +97,14 @@ class RoomDetailView(DetailView):
         context['check_in'] = self.request.GET.get('check_in', '')
         context['check_out'] = self.request.GET.get('check_out', '')
         context['guests'] = self.request.GET.get('guests', str(min(self.object.capacity, 2)))
+        context['nights'] = 0
+        context['total_price'] = self.object.price
+        try:
+            check_in = timezone.datetime.strptime(context['check_in'], '%Y-%m-%d').date()
+            check_out = timezone.datetime.strptime(context['check_out'], '%Y-%m-%d').date()
+            if check_out > check_in:
+                context['nights'] = (check_out - check_in).days
+                context['total_price'] = self.object.price * context['nights']
+        except (TypeError, ValueError):
+            pass
         return context

@@ -1,87 +1,162 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}{% if room %}{{ room.name }} | HotelReserve{% else %}Stay detail | HotelReserve{% endif %}{% endblock %}
+{% block title %}{% if room %}{{ room.name }} | HotelReserve{% else %}{% trans "Room Details" %}{% endif %}{% endblock %}
 
 {% block content %}
 {% if rooms_setup_required %}
-    <section class="container-xl tw-px-3 tw-py-10 md:tw-px-6">
-        <div class="setup-state">
-            <h2 class="tw-font-display tw-text-3xl tw-font-semibold tw-text-slate-900">Stay detail is waiting on setup</h2>
-            <p class="tw-mt-3 tw-text-sm tw-leading-7 tw-text-slate-600">Run `manage.py migrate` and `manage.py seed_rooms` to activate detail pages.</p>
-        </div>
-    </section>
+  <section class="section-padding bg-light">
+    <div class="container">
+      <div class="alert alert-info border-0 shadow-sm">
+        <strong>{% trans "Setup required:" %}</strong>
+        {% trans "Run" %} <code>python manage.py migrate</code> {% trans "and" %}
+        <code>python manage.py seed_rooms</code> {% trans "to activate room details." %}
+      </div>
+    </div>
+  </section>
 {% else %}
-    <section class="container-xl tw-px-3 tw-pb-10 tw-pt-6 md:tw-px-6">
-        <div class="row g-4">
-            <div class="col-lg-7">
-                <div class="tw-overflow-hidden tw-rounded-[32px] tw-border tw-border-white/50 tw-bg-white/70 tw-shadow-lg tw-shadow-slate-900/5">
-                    <img src="{{ room.image.url }}" alt="{{ room.name }}" class="tw-h-[420px] tw-w-full tw-object-cover md:tw-h-[560px]">
-                </div>
-            </div>
-            <div class="col-lg-5">
-                <div class="tw-h-full tw-rounded-[32px] tw-border tw-border-white/50 tw-bg-white/75 tw-p-6 tw-backdrop-blur-xl tw-shadow-lg tw-shadow-slate-900/5 md:tw-p-7">
-                    <div class="tw-flex tw-items-center tw-justify-between tw-gap-3">
-                        <span class="section-label">{{ room.get_category_display }}</span>
-                        <div class="tw-inline-flex tw-items-center tw-gap-2 tw-rounded-full tw-bg-slate-100 tw-px-3 tw-py-2 tw-text-sm tw-font-semibold tw-text-slate-700">
-                            <span>&#9733;</span>
-                            <span>{{ room.rating }}</span>
-                            <span class="tw-text-slate-400">({{ room.review_count }})</span>
-                        </div>
-                    </div>
-
-                    <h1 class="section-title tw-mt-4">{{ room.name }}</h1>
-                    <p class="tw-mt-2 tw-text-sm tw-font-medium tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">{{ room.location }}</p>
-                    <p class="tw-mt-5 tw-text-base tw-leading-8 tw-text-slate-600">{{ room.description }}</p>
-
-                    <div class="tw-mt-6 tw-grid tw-grid-cols-2 tw-gap-3">
-                        <div class="detail-metric">
-                            <span>Guests</span>
-                            <strong>{{ room.capacity }}</strong>
-                        </div>
-                        <div class="detail-metric">
-                            <span>Bed</span>
-                            <strong>{{ room.bed_type }}</strong>
-                        </div>
-                        <div class="detail-metric tw-col-span-2">
-                            <span>Bathroom</span>
-                            <strong>{{ room.bathroom }}</strong>
-                        </div>
-                    </div>
-
-                    <div class="tw-mt-6">
-                        <div class="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">Amenities</div>
-                        <div class="tw-mt-3 tw-flex tw-flex-wrap tw-gap-2">
-                            {% for amenity in room.amenities %}
-                                <span class="listing-chip">{{ amenity }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    <div class="tw-mt-8 tw-flex tw-items-center tw-justify-between tw-gap-4 tw-rounded-[28px] tw-bg-slate-50 tw-p-4">
-                        <div>
-                            <div class="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-[0.18em] tw-text-slate-500">Nightly rate</div>
-                            <div class="tw-font-display tw-text-3xl tw-font-semibold tw-text-slate-900">${{ room.price }}</div>
-                        </div>
-                        <a href="{% url 'checkout' room.slug %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}" class="btn app-gradient-button tw-rounded-full tw-px-5 tw-py-3 tw-text-sm tw-font-semibold tw-text-white">Book now</a>
-                    </div>
-                </div>
-            </div>
+  <section class="bg-white border-bottom">
+    <div class="container py-5">
+      <div class="row g-4 align-items-end">
+        <div class="col-lg-8">
+          <div class="text-muted small text-uppercase fw-bold mb-2">{{ room.get_category_display }}</div>
+          <h1 class="display-6 fw-bold mb-2">{{ room.name }}</h1>
+          <p class="text-muted mb-0"><i class="bi bi-geo-alt me-1"></i>{{ room.location }}</p>
         </div>
-    </section>
-
-    <section class="container-xl tw-px-3 tw-pb-16 md:tw-px-6">
-        <div class="section-heading-shell">
-            <div>
-                <span class="section-label">More like this</span>
-                <h2 class="section-title">Guests also loved these stays</h2>
-            </div>
-            <a href="{% url 'room_list' %}" class="btn tw-rounded-full tw-border tw-border-slate-200 tw-bg-white tw-px-5 tw-py-2.5 tw-text-sm tw-font-semibold tw-text-slate-700 tw-shadow-sm">View all listings</a>
+        <div class="col-lg-4 text-lg-end">
+          <span class="badge text-bg-light border fs-6">
+            <i class="bi bi-star-fill text-warning me-1"></i>{{ room.rating }} / 5
+          </span>
         </div>
-        <div class="row g-4">
-            {% for room in similar_rooms %}
-                {% include 'partials/room_card.html' with room=room %}
+      </div>
+    </div>
+  </section>
+
+  <section class="container py-5">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        <div id="roomGallery" class="carousel slide shadow-sm mb-4" data-bs-ride="carousel">
+          <div class="carousel-inner rounded">
+            {% for image_url in room.gallery_urls %}
+              <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <button type="button" class="gallery-item border-0 p-0 w-100" data-image="{{ image_url }}" data-alt="{{ room.name }}">
+                  <img src="{{ image_url }}" class="d-block w-100 detail-gallery__image" alt="{{ room.name }}">
+                </button>
+              </div>
             {% endfor %}
+          </div>
+          {% if room.gallery_urls|length > 1 %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#roomGallery" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">{% trans "Previous" %}</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#roomGallery" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">{% trans "Next" %}</span>
+            </button>
+          {% endif %}
         </div>
-    </section>
+
+        <div class="row g-3 mb-5">
+          <div class="col-sm-4">
+            <div class="stat-box h-100">
+              <span>{% trans "Capacity" %}</span>
+              <strong>{{ room.capacity }} {% trans "guests" %}</strong>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="stat-box h-100">
+              <span>{% trans "Bed" %}</span>
+              <strong>{{ room.bed_type }}</strong>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="stat-box h-100">
+              <span>{% trans "Bathroom" %}</span>
+              <strong>{{ room.bathroom }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="h4 fw-bold mb-3">{% trans "About this stay" %}</h2>
+        <p class="lead text-muted mb-5">{{ room.description }}</p>
+
+        <h2 class="h4 fw-bold mb-3">{% trans "Amenities" %}</h2>
+        <div class="row g-3 mb-5">
+          {% for amenity in room.amenities %}
+            <div class="col-sm-6">
+              <div class="amenity-tile h-100">
+                <i class="bi bi-check-circle-fill text-success me-2"></i>{{ amenity }}
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-12 text-muted">{% trans "No amenities listed yet." %}</div>
+          {% endfor %}
+        </div>
+
+        <h2 class="h4 fw-bold mb-3">{% trans "Similar rooms" %}</h2>
+        <div class="row g-4">
+          {% for similar_room in similar_rooms %}
+            <div class="col-md-6 col-xl-4">
+              {% include 'partials/room_card.html' with room=similar_room %}
+            </div>
+          {% empty %}
+            <div class="col-12 text-muted">{% trans "No similar rooms are available right now." %}</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <aside class="col-lg-4">
+        <div class="card border-0 shadow-sm sticky-lg-top booking-card">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-end mb-3">
+              <div>
+                <div class="text-muted small">{% trans "From" %}</div>
+                <div class="h3 fw-bold text-primary mb-0">USD {{ room.price }}</div>
+              </div>
+              <div class="text-muted small">{% trans "per night" %}</div>
+            </div>
+
+            {% if check_in and check_out %}
+              <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between small mb-2">
+                  <span>{% trans "Check-in" %}</span>
+                  <strong>{{ check_in }}</strong>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                  <span>{% trans "Check-out" %}</span>
+                  <strong>{{ check_out }}</strong>
+                </div>
+                <div class="d-flex justify-content-between small mb-2">
+                  <span>{% trans "Guests" %}</span>
+                  <strong>{{ guests|default:"1" }}</strong>
+                </div>
+                <div class="d-flex justify-content-between small">
+                  <span>{% trans "Nights" %}</span>
+                  <strong>{{ nights }}</strong>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center bg-light rounded p-3 mb-4">
+                <span class="fw-semibold">{% trans "Estimated total" %}</span>
+                <strong class="text-primary fs-5">USD {{ total_price }}</strong>
+              </div>
+            {% else %}
+              <div class="alert alert-info border-0 mb-4">
+                {% trans "Select travel dates to preview the stay total." %}
+              </div>
+            {% endif %}
+
+            <a href="{% url 'checkout' room.slug %}{% if check_in or check_out or guests %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% endif %}" class="btn btn-primary btn-lg w-100" data-loading-button>
+              {% trans "Reserve this room" %}
+            </a>
+            <div class="small text-muted mt-3">
+              <div class="mb-2"><i class="bi bi-shield-check text-success me-2"></i>{% trans "Secure checkout" %}</div>
+              <div><i class="bi bi-credit-card text-success me-2"></i>{% trans "Card, mobile money, and cash supported" %}</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
 {% endif %}
 {% endblock %}

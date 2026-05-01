@@ -1,76 +1,107 @@
-{% extends 'base.html' %}
+{% extends 'base_auth.html' %}
+{% load i18n %}
 
-{% block title %}Login | HotelReserve{% endblock %}
-{% block body_class %}platform-body auth-surface{% endblock %}
+{% block title %}{% trans "Login" %} | HotelReserve{% endblock %}
 
 {% block content %}
-<section class="container-xl tw-px-3 tw-py-10 md:tw-px-6 lg:tw-py-16">
-    <div class="row g-4 align-items-stretch">
-        <div class="col-lg-6">
-            <div class="tw-h-full tw-rounded-[36px] tw-bg-gradient-to-br tw-from-indigo-950 tw-via-indigo-700 tw-to-sky-400 tw-p-8 tw-text-white tw-shadow-2xl tw-shadow-indigo-900/20 md:tw-p-10">
-                <span class="tw-inline-flex tw-rounded-full tw-bg-white/10 tw-px-4 tw-py-2 tw-text-xs tw-font-semibold tw-uppercase tw-tracking-[0.2em]">Airbnb-style auth</span>
-                <h1 class="tw-mt-6 tw-max-w-xl tw-font-display tw-text-5xl tw-font-semibold tw-leading-tight">Welcome back to a cleaner booking workflow.</h1>
-                <p class="tw-mt-5 tw-max-w-lg tw-text-base tw-leading-8 tw-text-white/80">Sign in to save stays, continue checkout, and manage reservations from a premium guest dashboard.</p>
-                <div class="tw-mt-8 tw-grid tw-gap-3">
-                    <div class="auth-feature-card">
-                        <strong>Fast discovery</strong>
-                        <span>Search, compare, and shortlist listings with a single flow.</span>
-                    </div>
-                    <div class="auth-feature-card">
-                        <strong>Smart checkout</strong>
-                        <span>Capture dates, guests, and guest details in one polished step.</span>
-                    </div>
-                    <div class="auth-feature-card">
-                        <strong>Account continuity</strong>
-                        <span>Keep your preferences, reservations, and future stays in one place.</span>
-                    </div>
-                </div>
-            </div>
+<div class="row justify-content-center">
+  <div class="col-lg-5 col-md-6">
+    <div class="card shadow-sm border-0 rounded-3">
+      <div class="card-body p-5">
+        <div class="text-center mb-5">
+          <h1 class="h3 fw-bold mb-2">{% trans "Welcome Back" %}</h1>
+          <p class="text-muted mb-0">{% trans "Sign in to your account to manage bookings" %}</p>
         </div>
-        <div class="col-lg-6">
-            <div class="tw-h-full tw-rounded-[36px] tw-border tw-border-white/40 tw-bg-white/20 tw-p-6 tw-backdrop-blur-lg tw-shadow-xl tw-shadow-slate-900/10 md:tw-p-8">
-                <div class="tw-rounded-[30px] tw-bg-white/85 tw-p-6 tw-shadow-lg tw-shadow-slate-900/5 md:tw-p-8">
-                    <span class="section-label">Account access</span>
-                    <h2 class="section-title tw-mt-3">Sign in</h2>
-                    <p class="tw-mt-3 tw-text-sm tw-leading-7 tw-text-slate-600">Use your credentials to continue booking and manage your stays.</p>
 
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger tw-mt-4 tw-rounded-3xl tw-border-0 tw-bg-rose-50 tw-text-rose-700">
-                            {% for error in form.non_field_errors %}
-                                <div>{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>{% trans "Login Failed" %}</strong>
+            {% for error in form.non_field_errors %}
+              <div>{{ error }}</div>
+            {% endfor %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endif %}
 
-                    <form method="post" class="tw-mt-6 tw-space-y-4">
-                        {% csrf_token %}
-                        <div>
-                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Username</label>
-                            {{ form.username }}
-                            {% for error in form.username.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
-                        </div>
-                        <div>
-                            <label class="form-label tw-text-sm tw-font-semibold tw-text-slate-700">Password</label>
-                            {{ form.password }}
-                            {% for error in form.password.errors %}<div class="tw-mt-2 tw-text-sm tw-text-rose-600">{{ error }}</div>{% endfor %}
-                        </div>
-                        {% if next %}
-                            <input type="hidden" name="next" value="{{ next }}">
-                        {% endif %}
-                        <div class="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-text-sm">
-                            <span class="tw-text-slate-500">Secure guest session</span>
-                            <a href="{% url 'password_reset' %}" class="tw-font-semibold tw-text-indigo-600">Forgot password?</a>
-                        </div>
-                        <button type="submit" class="btn app-gradient-button tw-w-full tw-rounded-full tw-px-5 tw-py-3 tw-text-sm tw-font-semibold tw-text-white">Login</button>
-                    </form>
+        <form method="post" novalidate>
+          {% csrf_token %}
 
-                    <div class="tw-mt-6 tw-flex tw-items-center tw-justify-between tw-gap-3 tw-border-t tw-border-slate-200 tw-pt-5 tw-text-sm tw-text-slate-600">
-                        <span>New here?</span>
-                        <a href="{% url 'register' %}" class="tw-font-semibold tw-text-indigo-600">Create your account</a>
-                    </div>
-                </div>
+          <!-- Username/Email Field -->
+          <div class="mb-3">
+            <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">{% trans "Username or Email" %}</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+              <div class="invalid-feedback d-block">
+                {% for error in form.username.errors %}{{ error }}{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Password Field -->
+          <div class="mb-3">
+            <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">{% trans "Password" %}</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+              <div class="invalid-feedback d-block">
+                {% for error in form.password.errors %}{{ error }}{% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Remember Me + Forgot Password -->
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="remember" id="id_remember">
+              <label class="form-check-label" for="id_remember">
+                {% trans "Keep me logged in" %}
+              </label>
             </div>
-        </div>
+            <a href="{% url 'password_reset' %}" class="text-decoration-none text-primary fw-semibold">
+              {% trans "Forgot password?" %}
+            </a>
+          </div>
+
+          <!-- Login Button -->
+          <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold rounded-3 mb-3">
+            {% trans "Sign In" %}
+          </button>
+
+          <!-- Register Link -->
+          <div class="text-center">
+            <p class="mb-0 text-muted">
+              {% trans "Don't have an account?" %}
+              <a href="{% url 'register' %}" class="text-primary text-decoration-none fw-semibold">
+                {% trans "Create one" %}
+              </a>
+            </p>
+          </div>
+        </form>
+      </div>
     </div>
-</section>
+
+    <!-- Trust badges -->
+    <div class="mt-4 text-center text-muted small">
+      <p><i class="bi bi-shield-lock"></i> {% trans "Your data is secure and encrypted" %}</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-control {
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    padding: 10px 14px;
+  }
+
+  .form-control:focus {
+    border-color: #0071c2;
+    box-shadow: 0 0 0 0.2rem rgba(0, 113, 194, 0.25);
+  }
+
+  .invalid-feedback {
+    font-size: 0.875rem;
+    color: #dc3545;
+    margin-top: 0.5rem;
+  }
+</style>
 {% endblock %}

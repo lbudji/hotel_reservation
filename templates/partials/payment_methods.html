@@ -1,0 +1,238 @@
+{% load i18n %}
+
+<!-- Payment Method Selector -->
+<div class="card shadow-sm border-0 rounded-3">
+  <div class="card-header bg-light border-bottom p-4 rounded-top-3">
+    <h5 class="fw-bold mb-0">{% trans "Select Payment Method" %}</h5>
+  </div>
+  
+  <div class="card-body p-4">
+    <form id="payment-form">
+      <div class="payment-methods">
+        <!-- Mobile Money Methods -->
+        <div class="mb-4">
+          <h6 class="fw-semibold text-muted mb-3">{% trans "Mobile Money" %}</h6>
+          
+          <div class="payment-option mb-3">
+            <div class="form-check payment-radio">
+              <input class="form-check-input" type="radio" name="payment_method" id="airtel_money" value="airtel_money" data-payment-type="mobile">
+              <label class="form-check-label w-100" for="airtel_money">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="fw-semibold">Airtel Money</div>
+                    <small class="text-muted">{% trans "Fast and secure mobile payment" %}</small>
+                  </div>
+                  <i class="bi bi-phone-vibrate text-primary"></i>
+                </div>
+              </label>
+            </div>
+            <div class="payment-fields d-none mt-3 ps-4">
+              <div class="mb-2">
+                <label class="form-label">{% trans "Phone Number" %}</label>
+                <input type="tel" class="form-control rounded-2" placeholder="+243 98 123 45 67">
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-option mb-3">
+            <div class="form-check payment-radio">
+              <input class="form-check-input" type="radio" name="payment_method" id="orange_money" value="orange_money" data-payment-type="mobile">
+              <label class="form-check-label w-100" for="orange_money">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="fw-semibold">Orange Money</div>
+                    <small class="text-muted">{% trans "Convenient mobile payment" %}</small>
+                  </div>
+                  <i class="bi bi-phone-vibrate text-warning"></i>
+                </div>
+              </label>
+            </div>
+            <div class="payment-fields d-none mt-3 ps-4">
+              <div class="mb-2">
+                <label class="form-label">{% trans "Phone Number" %}</label>
+                <input type="tel" class="form-control rounded-2" placeholder="+243 98 765 43 21">
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-option mb-3">
+            <div class="form-check payment-radio">
+              <input class="form-check-input" type="radio" name="payment_method" id="mpesa" value="mpesa" data-payment-type="mobile">
+              <label class="form-check-label w-100" for="mpesa">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="fw-semibold">M-Pesa</div>
+                    <small class="text-muted">{% trans "Available for Kenya and East Africa" %}</small>
+                  </div>
+                  <i class="bi bi-phone-vibrate text-success"></i>
+                </div>
+              </label>
+            </div>
+            <div class="payment-fields d-none mt-3 ps-4">
+              <div class="mb-2">
+                <label class="form-label">{% trans "Phone Number" %}</label>
+                <input type="tel" class="form-control rounded-2" placeholder="+254 72 123 45 67">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- Card Payment -->
+        <div class="mb-4">
+          <h6 class="fw-semibold text-muted mb-3">{% trans "Card Payment" %}</h6>
+          
+          <div class="payment-option mb-3">
+            <div class="form-check payment-radio">
+              <input class="form-check-input" type="radio" name="payment_method" id="card" value="card" data-payment-type="card">
+              <label class="form-check-label w-100" for="card">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="fw-semibold">{% trans "Debit / Credit Card" %}</div>
+                    <small class="text-muted">{% trans "Visa, Mastercard, or American Express" %}</small>
+                  </div>
+                  <i class="bi bi-credit-card text-info"></i>
+                </div>
+              </label>
+            </div>
+            <div class="payment-fields d-none mt-3 ps-4">
+              <div class="mb-2">
+                <label class="form-label">{% trans "Card Number" %}</label>
+                <input type="text" class="form-control rounded-2" placeholder="1234 5678 9012 3456" maxlength="19">
+              </div>
+              <div class="row">
+                <div class="col-6">
+                  <label class="form-label">{% trans "Expiry Date" %}</label>
+                  <input type="text" class="form-control rounded-2" placeholder="MM/YY" maxlength="5">
+                </div>
+                <div class="col-6">
+                  <label class="form-label">{% trans "CVV" %}</label>
+                  <input type="text" class="form-control rounded-2" placeholder="123" maxlength="3">
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">{% trans "Cardholder Name" %}</label>
+                <input type="text" class="form-control rounded-2" placeholder="John Doe">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- Other Methods -->
+        <div class="mb-4">
+          <h6 class="fw-semibold text-muted mb-3">{% trans "Other Options" %}</h6>
+          
+          <div class="payment-option mb-3">
+            <div class="form-check payment-radio">
+              <input class="form-check-input" type="radio" name="payment_method" id="cash" value="cash" data-payment-type="cash">
+              <label class="form-check-label w-100" for="cash">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="fw-semibold">{% trans "Pay at Hotel" %}</div>
+                    <small class="text-muted">{% trans "Pay in cash when you arrive" %}</small>
+                  </div>
+                  <i class="bi bi-cash-coin text-warning"></i>
+                </div>
+              </label>
+            </div>
+            <div class="payment-fields d-none mt-3 ps-4">
+              <div class="alert alert-info alert-sm rounded-2">
+                <p class="mb-0 small">
+                  <i class="bi bi-info-circle"></i>
+                  {% trans "Please note: Your booking will be confirmed with a hold on your account. You'll pay the remaining balance at check-in." %}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Summary -->
+      <div class="bg-light rounded-2 p-3 mt-4">
+        <div class="d-flex justify-content-between mb-2">
+          <span>{% trans "Subtotal" %}</span>
+          <strong>USD <span id="subtotal">0.00</span></strong>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span>{% trans "Taxes & Fees" %}</span>
+          <strong>USD <span id="taxes">0.00</span></strong>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between">
+          <span class="fw-bold">{% trans "Total" %}</span>
+          <strong class="text-primary fs-5">USD <span id="total">0.00</span></strong>
+        </div>
+      </div>
+
+      <!-- Proceed Button -->
+      <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 fw-semibold rounded-3">
+        {% trans "Proceed to Payment" %}
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+  .payment-option {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1rem;
+    transition: all 0.2s ease;
+  }
+
+  .payment-option:hover {
+    border-color: #0071c2;
+    background-color: #f8f9fa;
+  }
+
+  .payment-radio .form-check-input {
+    width: 1.3rem;
+    height: 1.3rem;
+    margin-top: 0.25rem;
+    cursor: pointer;
+  }
+
+  .payment-radio .form-check-input:checked {
+    background-color: #0071c2;
+    border-color: #0071c2;
+  }
+
+  .payment-radio .form-check-label {
+    cursor: pointer;
+    margin-left: 0.5rem;
+  }
+
+  .payment-fields {
+    border-left: 2px solid #0071c2;
+    padding-left: 1rem;
+  }
+
+  .alert-sm {
+    padding: 0.75rem 1rem;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+    
+    paymentRadios.forEach(radio => {
+      radio.addEventListener('change', function() {
+        // Hide all payment fields
+        document.querySelectorAll('.payment-fields').forEach(field => {
+          field.classList.add('d-none');
+        });
+        
+        // Show selected payment fields
+        const parent = this.closest('.payment-option');
+        const fields = parent.querySelector('.payment-fields');
+        if (fields) {
+          fields.classList.remove('d-none');
+        }
+      });
+    });
+  });
+</script>

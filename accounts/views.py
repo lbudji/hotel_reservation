@@ -1,11 +1,11 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate
-from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.contrib import messages
+from django.utils import timezone
 
-from .forms import StyledAuthenticationForm
+from .forms import StyledAuthenticationForm, StyledUserCreationForm
 from .models import UserProfile
 
 
@@ -16,7 +16,7 @@ class StyledLoginView(LoginView):
 
 def register(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = StyledUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
             
@@ -29,7 +29,7 @@ def register(request):
             messages.success(request, 'Registration successful!')
             return redirect('home')
     else:
-        form = UserCreationForm()
+        form = StyledUserCreationForm()
     
     return render(request, 'accounts/register.html', {'form': form})
 
@@ -43,6 +43,37 @@ def profile(request):
         'user': user,
         'reservations': reservations,
     })
+
+
+@login_required
+def dashboard(request):
+    user = request.user
+    UserProfile.objects.get_or_create(user=user)
+    today = timezone.localdate()
+    reservations = (
+        user.reservations.select_related('room_type', 'room_type__hotel')
+        .prefetch_related('payments')
+        .order_by('-created_at')
+    )
+    upcoming_list = reservations.filter(
+        status__in=['pending', 'confirmed', 'checked_in'],
+        check_out_date__gte=today,
+    )
+    past_list = reservations.filter(check_out_date__lt=today).exclude(status='cancelled')
+    cancelled_list = reservations.filter(status='cancelled')
+
+    return render(
+        request,
+        'dashboard.html',
+        {
+            'user': user,
+            'total_bookings': reservations.count(),
+            'upcoming_bookings': upcoming_list.count(),
+            'upcoming_list': upcoming_list[:8],
+            'past_list': past_list[:8],
+            'cancelled_list': cancelled_list[:8],
+        },
+    )
 
 @login_required
 def edit_profile(request):

@@ -1,138 +1,146 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}Payment{% endblock %}
+{% block title %}{% trans "Payment" %} | HotelReserve{% endblock %}
 
 {% block content %}
-<div class="row g-4">
+<section class="bg-white border-bottom">
+  <div class="container py-5">
+    <div class="row g-4 align-items-end">
+      <div class="col-lg-8">
+        <span class="eyebrow text-primary">{% trans "Secure payment" %}</span>
+        <h1 class="display-6 fw-bold mb-2">{% trans "Complete your booking" %}</h1>
+        <p class="text-muted mb-0">{% trans "Choose card, mobile money, or cash at arrival." %}</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <span class="badge text-bg-light border">{{ reservation.get_payment_status_display }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="row g-5">
     <div class="col-lg-7">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h1 class="h3 mb-3">Complete payment</h1>
-                <p class="text-muted">Your reservation is reserved temporarily. Finish payment to confirm the booking.</p>
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-lg-5">
+          <h2 class="h4 fw-bold mb-1">{% trans "Payment method" %}</h2>
+          <p class="text-muted mb-4">{% trans "Provider-specific fields appear after you choose a method." %}</p>
 
-                {% if form.non_field_errors %}
-                    <div class="alert alert-danger">
-                        {% for error in form.non_field_errors %}
-                            <div>{{ error }}</div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+          {% endif %}
 
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="payment_method" class="form-label">Payment method</label>
-                        <select name="payment_method" id="payment_method" class="form-select">
-                            <option value="credit_card" {% if form.payment_method.value == 'credit_card' %}selected{% endif %}>Credit Card</option>
-                            <option value="debit_card" {% if form.payment_method.value == 'debit_card' %}selected{% endif %}>Debit Card</option>
-                            <option value="paypal" {% if form.payment_method.value == 'paypal' %}selected{% endif %}>PayPal</option>
-                        </select>
-                        {% if form.payment_method.errors %}
-                            <div class="text-danger small">{{ form.payment_method.errors }}</div>
+          <form method="post" data-payment-form>
+            {% csrf_token %}
+            <div class="row g-3 payment-choice-grid">
+              {% for radio in form.payment_method %}
+                <div class="col-md-6">
+                  <label class="payment-choice-card">
+                    {{ radio.tag }}
+                    <span class="payment-choice-icon">
+                      {% if radio.choice_value == 'airtel_money' %}AM{% elif radio.choice_value == 'orange_money' %}OM{% elif radio.choice_value == 'mpesa' %}MP{% elif radio.choice_value == 'card' %}<i class="bi bi-credit-card"></i>{% else %}<i class="bi bi-cash"></i>{% endif %}
+                    </span>
+                    <span>
+                      <strong>{{ radio.choice_label }}</strong>
+                      <small>
+                        {% if radio.choice_value == 'cash' %}
+                          {% trans "Pay at hotel reception" %}
+                        {% elif radio.choice_value == 'card' %}
+                          {% trans "Immediate card confirmation" %}
+                        {% else %}
+                          {% trans "Pending provider confirmation" %}
                         {% endif %}
-                    </div>
-
-                    <div id="card-fields">
-                        <div class="mb-3">
-                            <label for="card_number" class="form-label">Card number</label>
-                            <input type="text" name="card_number" id="card_number" class="form-control" value="{{ form.card_number.value|default:'' }}" placeholder="4111 1111 1111 1111">
-                            {% if form.card_number.errors %}
-                                <div class="text-danger small">{{ form.card_number.errors }}</div>
-                            {% endif %}
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label for="card_expiry" class="form-label">Expiry</label>
-                                <input type="text" name="card_expiry" id="card_expiry" class="form-control" value="{{ form.card_expiry.value|default:'' }}" placeholder="MM/YYYY">
-                                {% if form.card_expiry.errors %}
-                                    <div class="text-danger small">{{ form.card_expiry.errors }}</div>
-                                {% endif %}
-                            </div>
-                            <div class="col-md-4">
-                                <label for="card_cvc" class="form-label">CVC</label>
-                                <input type="text" name="card_cvc" id="card_cvc" class="form-control" value="{{ form.card_cvc.value|default:'' }}" placeholder="123">
-                                {% if form.card_cvc.errors %}
-                                    <div class="text-danger small">{{ form.card_cvc.errors }}</div>
-                                {% endif %}
-                            </div>
-                            <div class="col-md-4">
-                                <label for="name_on_card" class="form-label">Name on card</label>
-                                <input type="text" name="name_on_card" id="name_on_card" class="form-control" value="{{ form.name_on_card.value|default:'' }}" placeholder="Jane Doe">
-                                {% if form.name_on_card.errors %}
-                                    <div class="text-danger small">{{ form.name_on_card.errors }}</div>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex gap-2 mt-4">
-                        <button type="submit" class="btn btn-primary">Pay {{ reservation.currency }} {{ reservation.total_price }}</button>
-                        <a href="{% url 'reservation_detail' reservation.reservation_id %}" class="btn btn-outline-secondary">Back to reservation</a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h2 class="h5 mb-3">Reservation summary</h2>
-                <div class="mb-3">
-                    <strong>{{ reservation.room_type.hotel.name }}</strong>
-                    <div class="text-muted">{{ reservation.room_type.get_room_type_display }}</div>
+                      </small>
+                    </span>
+                  </label>
                 </div>
-                <table class="table mb-0">
-                    <tr>
-                        <th>Reservation ID</th>
-                        <td class="text-end">{{ reservation.reservation_id }}</td>
-                    </tr>
-                    <tr>
-                        <th>Stay</th>
-                        <td class="text-end">{{ reservation.check_in_date }} to {{ reservation.check_out_date }}</td>
-                    </tr>
-                    <tr>
-                        <th>Nights</th>
-                        <td class="text-end">{{ reservation.number_of_nights }}</td>
-                    </tr>
-                    <tr>
-                        <th>Guests</th>
-                        <td class="text-end">{{ reservation.number_of_guests }}</td>
-                    </tr>
-                    <tr>
-                        <th>Rooms</th>
-                        <td class="text-end">{{ reservation.number_of_rooms }}</td>
-                    </tr>
-                    <tr>
-                        <th>Tax</th>
-                        <td class="text-end">{{ reservation.currency }} {{ reservation.tax_amount }}</td>
-                    </tr>
-                    <tr class="table-active">
-                        <th>Total</th>
-                        <th class="text-end">{{ reservation.currency }} {{ reservation.total_price }}</th>
-                    </tr>
-                </table>
+              {% endfor %}
             </div>
+            {% for error in form.payment_method.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+
+            <div class="mt-4 d-none" data-payment-section="mobile">
+              <label class="form-label">{% trans "Mobile money phone number" %}</label>
+              {{ form.mobile_money_phone }}
+              {% for error in form.mobile_money_phone.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="mt-4 d-none" data-payment-section="card">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label">{% trans "Card number" %}</label>
+                  {{ form.card_number }}
+                  {% for error in form.card_number.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">{% trans "Expiry" %}</label>
+                  {{ form.card_expiry }}
+                  {% for error in form.card_expiry.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">{% trans "CVV" %}</label>
+                  {{ form.card_cvv }}
+                  {% for error in form.card_cvv.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">{% trans "Name on card" %}</label>
+                  {{ form.name_on_card }}
+                  {% for error in form.name_on_card.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-light border mt-4 d-none" data-payment-section="cash">
+              {% trans "Your reservation remains pending until reception completes the cash payment." %}
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+              <button type="submit" class="btn btn-primary btn-lg" data-loading-button>
+                {% trans "Pay" %} {{ reservation.currency }} {{ reservation.total_price }}
+              </button>
+              <a href="{% url 'reservation_detail' reservation.reservation_id %}" class="btn btn-outline-secondary btn-lg">
+                {% trans "Back to reservation" %}
+              </a>
+            </div>
+          </form>
         </div>
+      </div>
     </div>
-</div>
-{% endblock %}
 
-{% block extra_scripts %}
-<script>
-    (function () {
-        const methodField = document.getElementById('payment_method');
-        const cardFields = document.getElementById('card-fields');
-
-        function toggleCardFields() {
-            const requiresCard = methodField.value === 'credit_card' || methodField.value === 'debit_card';
-            cardFields.style.display = requiresCard ? 'block' : 'none';
-        }
-
-        if (methodField && cardFields) {
-            methodField.addEventListener('change', toggleCardFields);
-            toggleCardFields();
-        }
-    }());
-</script>
+    <aside class="col-lg-5">
+      <div class="card border-0 shadow-sm sticky-lg-top booking-card">
+        <img src="{{ reservation.room_type.image_url }}" class="card-img-top booking-summary-image" alt="{{ reservation.room_type.get_room_type_display }}">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold">{{ reservation.room_type.hotel.name }}</h2>
+          <p class="text-muted mb-4">{{ reservation.room_type.get_room_type_display }}</p>
+          <div class="vstack gap-2 small">
+            <div class="d-flex justify-content-between"><span>{% trans "Check-in" %}</span><strong>{{ reservation.check_in_date }}</strong></div>
+            <div class="d-flex justify-content-between"><span>{% trans "Check-out" %}</span><strong>{{ reservation.check_out_date }}</strong></div>
+            <div class="d-flex justify-content-between"><span>{% trans "Guests" %}</span><strong>{{ reservation.number_of_guests }}</strong></div>
+            <div class="d-flex justify-content-between"><span>{% trans "Rooms" %}</span><strong>{{ reservation.number_of_rooms }}</strong></div>
+            <div class="d-flex justify-content-between"><span>{% trans "Nights" %}</span><strong>{{ reservation.number_of_nights }}</strong></div>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between small mb-2">
+            <span>{% trans "Room rate" %}</span>
+            <strong>{{ reservation.currency }} {{ reservation.room_price }}</strong>
+          </div>
+          <div class="d-flex justify-content-between small mb-2">
+            <span>{% trans "Taxes" %}</span>
+            <strong>{{ reservation.currency }} {{ reservation.tax_amount }}</strong>
+          </div>
+          <div class="d-flex justify-content-between fs-5">
+            <span class="fw-semibold">{% trans "Total" %}</span>
+            <strong class="text-primary">{{ reservation.currency }} {{ reservation.total_price }}</strong>
+          </div>
+          <div class="alert alert-light border small mt-4 mb-0">
+            {% trans "Mobile money payments stay pending until the provider confirms the transaction." %}
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
 {% endblock %}
