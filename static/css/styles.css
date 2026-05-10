@@ -393,6 +393,22 @@ h6,
   justify-content: center;
 }
 
+.payment-choice-icon--logo {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  flex-basis: 72px;
+  overflow: hidden;
+  padding: 5px;
+  width: 72px;
+}
+
+.payment-choice-logo {
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
 .payment-choice-card small {
   color: var(--muted);
   display: block;

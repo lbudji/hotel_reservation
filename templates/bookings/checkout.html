@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% trans "Checkout" %} | {{ room.name }}{% endblock %}
 
@@ -103,8 +103,18 @@
                   <div class="col-md-6">
                     <label class="payment-choice-card">
                       {{ radio.tag }}
-                      <span class="payment-choice-icon">
-                        {% if radio.choice_value == 'airtel_money' %}AM{% elif radio.choice_value == 'orange_money' %}OM{% elif radio.choice_value == 'mpesa' %}MP{% elif radio.choice_value == 'card' %}CARD{% else %}Cash{% endif %}
+                      <span class="payment-choice-icon{% if radio.choice_value == 'airtel_money' or radio.choice_value == 'orange_money' or radio.choice_value == 'mpesa' %} payment-choice-icon--logo{% endif %}">
+                        {% if radio.choice_value == 'airtel_money' %}
+                          <img src="{% static 'img/payment/airtel-money.svg' %}" class="payment-choice-logo" alt="Airtel Money">
+                        {% elif radio.choice_value == 'orange_money' %}
+                          <img src="{% static 'img/payment/orange-money.svg' %}" class="payment-choice-logo" alt="Orange Money">
+                        {% elif radio.choice_value == 'mpesa' %}
+                          <img src="{% static 'img/payment/mpesa.svg' %}" class="payment-choice-logo" alt="M-Pesa">
+                        {% elif radio.choice_value == 'card' %}
+                          <i class="bi bi-credit-card"></i>
+                        {% else %}
+                          <i class="bi bi-cash"></i>
+                        {% endif %}
                       </span>
                       <span>
                         <strong>{{ radio.choice_label }}</strong>

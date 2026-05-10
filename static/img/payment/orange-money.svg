@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 72" role="img" aria-labelledby="title">
+  <title id="title">Orange Money</title>
+  <rect width="160" height="72" rx="16" fill="#ff7900"/>
+  <rect x="18" y="16" width="40" height="40" rx="8" fill="#111"/>
+  <text x="29" y="42" fill="#ff7900" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800">O</text>
+  <text x="70" y="33" fill="#111" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="800">Orange</text>
+  <text x="70" y="52" fill="#111" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="800">Money</text>
+</svg>

@@ -24,6 +24,7 @@ from .models import (
     PaymentStatusChoices,
     Reservation,
 )
+from .pricing import calculate_booking_totals, calculate_checkout_totals
 
 
 LOCAL_MOBILE_PAYMENT_PROVIDERS = {
@@ -70,20 +71,6 @@ def _parse_booking_dates(check_in, check_out):
         raise ValueError("Check-in date cannot be in the past.")
 
     return check_in_date, check_out_date
-
-
-def _calculate_booking_totals(room_type, nights, requested_rooms):
-    subtotal = room_type.price_per_night * nights * requested_rooms
-    tax_amount = subtotal * Decimal('0.10')
-    grand_total = subtotal + tax_amount
-    return subtotal, tax_amount, grand_total
-
-
-def _calculate_checkout_totals(room, nights):
-    subtotal = room.price * nights
-    service_fee = subtotal * Decimal('0.12')
-    total = subtotal + service_fee
-    return subtotal, service_fee, total
 
 
 def _build_transaction_reference(provider_code):
@@ -147,7 +134,7 @@ def checkout(request, slug):
             check_in = form.cleaned_data['check_in_date']
             check_out = form.cleaned_data['check_out_date']
             nights = (check_out - check_in).days
-            subtotal, service_fee, total = _calculate_checkout_totals(room, nights)
+            subtotal, service_fee, total = calculate_checkout_totals(room, nights)
 
             CheckoutIntent.objects.create(
                 room=room,
@@ -209,7 +196,7 @@ def checkout(request, slug):
         parsed_check_out = timezone.datetime.strptime(str(check_out_value), '%Y-%m-%d').date()
         if parsed_check_out > parsed_check_in:
             nights = (parsed_check_out - parsed_check_in).days
-            subtotal, service_fee, total = _calculate_checkout_totals(room, nights)
+            subtotal, service_fee, total = calculate_checkout_totals(room, nights)
     except (TypeError, ValueError):
         parsed_check_in = None
         parsed_check_out = None
@@ -254,7 +241,7 @@ def create_reservation(request, room_type_id):
     nights = (check_out_date - check_in_date).days
     room_price = room_type.price_per_night
     requested_rooms = int(rooms)
-    total_price, tax_amount, grand_total = _calculate_booking_totals(room_type, nights, requested_rooms)
+    total_price, tax_amount, grand_total = calculate_booking_totals(room_type, nights, requested_rooms)
 
     if request.method == 'POST':
         draft_reservation = Reservation(
@@ -273,7 +260,7 @@ def create_reservation(request, room_type_id):
                 messages.error(request, 'La reservation a echoue : les chambres demandees ne sont plus disponibles pour ces dates.')
                 return redirect('hotel_detail', pk=room_type.hotel.pk)
 
-            total_price, tax_amount, grand_total = _calculate_booking_totals(room_type, nights, requested_rooms)
+            total_price, tax_amount, grand_total = calculate_booking_totals(room_type, nights, requested_rooms)
             reservation = form.save(commit=False)
             reservation.room_type = room_type
             reservation.user = request.user

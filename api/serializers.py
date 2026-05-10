@@ -1,5 +1,4 @@
 import uuid
-from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.db.models import IntegerField, Sum, Value
@@ -15,6 +14,7 @@ from booking.models import (
     PaymentStatusChoices,
     Reservation,
 )
+from booking.pricing import calculate_booking_totals
 from hotel.models import Hotel, Review, RoomType
 from rooms.models import Room
 
@@ -227,15 +227,14 @@ class ReservationSerializer(serializers.ModelSerializer):
         room_type = validated_data['room_type']
         nights = (validated_data['check_out_date'] - validated_data['check_in_date']).days
         room_count = validated_data.get('number_of_rooms', 1)
-        subtotal = room_type.price_per_night * nights * room_count
-        tax_amount = subtotal * Decimal('0.10')
+        _, tax_amount, total_price = calculate_booking_totals(room_type, nights, room_count)
 
         validated_data.update(
             {
                 'user': self.context['request'].user,
                 'room_price': room_type.price_per_night,
                 'tax_amount': tax_amount,
-                'total_price': subtotal + tax_amount,
+                'total_price': total_price,
                 'currency': room_type.currency,
                 'status': 'pending',
                 'payment_status': PaymentStatusChoices.PENDING,
